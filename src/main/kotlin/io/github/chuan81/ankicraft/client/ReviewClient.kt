@@ -8,7 +8,13 @@ import io.github.chuan81.ankicraft.review.ReviewSource
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
+import net.minecraft.world.entity.Mob
+import net.minecraft.world.entity.NeutralMob
+import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enemy
+import net.minecraft.world.entity.monster.Piglin
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.config.ModConfig
@@ -63,10 +69,10 @@ internal object ReviewClient {
     private fun request(event: String? = null) {
         val manual = event == null
         if (saving || !ready(manual)) return
+        val player = client.player ?: return
         val chance = event?.let(ReviewConfig::chanceFor) ?: 100
         val token = gate.begin(Util.getMillis(), ReviewConfig.cooldown.get(), chance,
             Random.nextInt(100), manual) ?: return
-        val player = client.player
         val settings = ReviewConfig.source()
         val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
         worker.execute {
@@ -79,7 +85,8 @@ internal object ReviewClient {
             }
             client.execute show@{
                 if (!gate.finish(token) || player !== client.player || !ready(manual) ||
-                    settings != ReviewConfig.source()) return@show
+                    settings != ReviewConfig.source() ||
+                    (!manual && player.hasThreat(ReviewConfig.alertRadius.get()))) return@show
                 val (source, card) = result.getOrNull() ?: run {
                     message(if (settings.mode == Mode.OFFLINE) "offline_error" else "anki_error")
                     return@show
@@ -117,5 +124,17 @@ internal object ReviewClient {
 
     private fun message(name: String, vararg args: Any) {
         client.player?.displayClientMessage(Component.translatable("message.ankicraft.$name", *args), true)
+    }
+}
+
+internal fun LocalPlayer.hasThreat(radius: Int): Boolean {
+    if (radius == 0 || isCreative) return false
+    val range = radius.toDouble()
+    return level().getEntitiesOfClass(Mob::class.java, boundingBox.inflate(range)).any { mob ->
+        mob is Enemy && mob.isAlive && !mob.isNoAi && !isAlliedTo(mob) &&
+            distanceToSqr(mob) <= range * range &&
+            // Server AI targets aren't reliably available on the client.
+            (mob !is NeutralMob && mob !is Piglin || mob.isAggressive || mob is EnderMan && mob.isCreepy) &&
+            hasLineOfSight(mob)
     }
 }

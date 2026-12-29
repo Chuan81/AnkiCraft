@@ -6,6 +6,7 @@ internal class ActivityBuffer {
     private var time = 0L
     private val last = mutableMapOf<String, Long>()
     private val pending = linkedSetOf<String>()
+    val hasPending get() = pending.isNotEmpty()
 
     fun mined() {
         if (++blocks == 16) {

@@ -34,6 +34,8 @@
   "ankicraft.configuration.rewards": "复习奖励",
   "ankicraft.configuration.rewards.tooltip": "每完成一组获得随机纪念品，仅限未开放局域网的单人世界。",
   "ankicraft.configuration.cooldown": "冷却时间（秒）",
+  "ankicraft.configuration.alertRadius": "怪物警戒半径（格）",
+  "ankicraft.configuration.alertRadius.tooltip": "附近有视线未被遮挡的敌人时，自动复习最多等待 4 秒。手动复习不受影响。范围 0–32，设为 0 关闭。",
   "ankicraft.configuration.cooldown.tooltip": "两次自动触发复习之间至少间隔的秒数。设为 0 可取消冷却。",
   "ankicraft.configuration.risk.off": "关闭",
   "ankicraft.configuration.risk.low": "低风险",
