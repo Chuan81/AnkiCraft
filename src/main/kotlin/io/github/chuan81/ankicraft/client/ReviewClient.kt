@@ -1,10 +1,12 @@
 package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
+import io.github.chuan81.ankicraft.review.DailyGoal
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.ReviewGate
 import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
+import net.minecraft.ChatFormatting
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
@@ -94,20 +96,39 @@ internal object ReviewClient {
                 client.setScreen(ReviewScreen(card, current.completed, size) { rating ->
                     // Bind the grade to the exact source used to fetch this card.
                     saving = true
+                    val target = ReviewConfig.dailyGoal.get()
                     worker.execute {
                         val saved = runCatching { source.grade(card, rating) }.isSuccess
+                        // A goal file error must never cause a grade to be submitted again.
+                        val progress = if (saved && target > 0) {
+                            runCatching { DailyGoal(directory).record(target) }.getOrNull()
+                        } else null
                         client.execute saved@{
                             saving = false
                             if (client.player !== player || group !== current) return@saved
                             if (!saved) {
                                 message("save_error")
-                            } else if (current.record(card)) {
-                                group = null
-                                message("complete", size)
-                                if (client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
-                            } else {
-                                message("saved", current.completed, size)
+                                return@saved
                             }
+                            val complete = current.record(card)
+                            val status = if (complete) {
+                                group = null
+                                Component.translatable("message.ankicraft.complete", size)
+                            } else {
+                                Component.translatable("message.ankicraft.saved", current.completed, size)
+                            }
+                            if (target > 0) {
+                                val goal = when {
+                                    progress == null -> Component.translatable("message.ankicraft.goal_error")
+                                        .withStyle(ChatFormatting.YELLOW)
+                                    progress.reachedToday -> Component.translatable("message.ankicraft.goal_reached", progress.count)
+                                        .withStyle(ChatFormatting.GREEN)
+                                    else -> Component.translatable("message.ankicraft.goal_progress", progress.count, target)
+                                }
+                                status.append(" · ").append(goal)
+                            }
+                            client.player?.displayClientMessage(status, true)
+                            if (complete && client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
                         }
                     }
                 })
