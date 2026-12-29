@@ -1,9 +1,11 @@
 package io.github.chuan81.ankicraft.review
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.IOException
@@ -22,6 +24,65 @@ class OfflineSourceTest {
 
     private fun open(at: Instant = Instant.EPOCH) =
         OfflineSource(directory, Clock.fixed(at, ZoneOffset.UTC))
+
+    @Test
+    fun switchingDecksSeparatesFilesAndSchedulesForIdenticalCards() {
+        val clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC)
+        fun select(id: String) = OfflineSource(directory, clock, id)
+        val alpha = select("alpha-1")
+        val sample = checkNotNull(alpha.next())
+        assertFalse(Files.exists(deck))
+        val alphaDir = directory.resolve("decks/alpha-1")
+        val betaDir = directory.resolve("decks/beta_2")
+        alpha.grade(sample, Rating.GOOD)
+        assertEquals(sample, select("beta_2").next())
+        assertEquals(sample, select("").next())
+        assertNotEquals(sample, select("alpha-1").next())
+        assertFalse(Files.exists(directory.resolve("progress.json")))
+        assertFalse(Files.exists(betaDir.resolve("progress.json")))
+        Files.writeString(betaDir.resolve("cards.tsv"), "beta\tanswer\n")
+        val beta = select("beta_2")
+        assertEquals("beta", beta.next()?.front)
+        beta.grade(checkNotNull(beta.next()), Rating.GOOD)
+        assertNull(select("beta_2").next())
+        assertEquals(sample, open().next())
+        assertEquals(Files.readString(deck), Files.readString(alphaDir.resolve("cards.tsv")))
+        assertNotEquals(sample, select("alpha-1").next())
+    }
+
+    @Test
+    fun invalidIdsNeverCreateDecksOrFallBackToDefault() {
+        val root = directory.resolve("ankicraft")
+        for (id in listOf(".", "..", "../escape", "a/b", "a\\b", "/tmp", "C:\\x", "x:y",
+            " ", "abc ", "a.", "Upper", "con", "aux", "prn", "nul", "com1", "lpt9", "a".repeat(33))) {
+            assertThrows(IllegalArgumentException::class.java) { OfflineSource(root, id) }
+        }
+        assertFalse(Files.exists(root))
+        checkNotNull(OfflineSource(root, "a".repeat(32)).next())
+    }
+
+    @Test
+    fun namedDeckRejectsLinkedDirectoriesAndFiles() {
+        val root = directory.resolve("ankicraft")
+        val decks = Files.createDirectories(root.resolve("decks"))
+        val outside = Files.createDirectory(directory.resolve("outside"))
+        try {
+            Files.createSymbolicLink(decks.resolve("alias"), outside)
+        } catch (e: IOException) {
+            assumeTrue(false, "Cannot create symbolic links: " + e.message)
+        } catch (_: UnsupportedOperationException) {
+            assumeTrue(false, "Symbolic links unavailable")
+        }
+        assertThrows(IllegalArgumentException::class.java) { OfflineSource(root, "alias") }
+        assertFalse(Files.exists(outside.resolve("cards.tsv")))
+        val active = OfflineSource(root, "active")
+        val card = checkNotNull(active.next())
+        val other = Files.writeString(outside.resolve("other"), "{}")
+        Files.createSymbolicLink(decks.resolve("active/progress.json"), other)
+        assertThrows(IllegalArgumentException::class.java) { active.grade(card, Rating.GOOD) }
+        assertThrows(IllegalArgumentException::class.java) { OfflineSource(root, "active") }
+        assertEquals("{}", Files.readString(other))
+    }
 
     @Test
     fun createsSamplesOnlyWhenMissing() {

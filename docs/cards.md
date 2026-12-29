@@ -10,6 +10,10 @@ In a world, press **R** to request one card, **Space** to reveal the answer, the
 
 ## Import an offline deck
 
+Leave **Offline deck ID** empty to use the original files below. To switch decks, enter an ID such as `spanish-1` in the mod settings or set `offlineDeck = "spanish-1"` at the top level of the client TOML. Press **R** to create sample cards in `config/ankicraft/decks/spanish-1/cards.tsv`. Use this directory for the steps below. Each deck saves its own `progress.json` beside the TSV, even for identical cards. Clear the ID to return to the original deck.
+
+Use 1–32 characters from `a-z`, `0-9`, `_` and `-`. Windows device names (`con`, `prn`, `aux`, `nul`, `com0`–`com9` and `lpt0`–`lpt9`), paths and symbolic links are rejected. Invalid IDs do not fall back to the original deck.
+
 1. Set `mode = "OFFLINE"` and press **R** in a world. If `config/ankicraft/cards.tsv` is missing, AnkiCraft creates a small sample. An existing empty file stays empty.
 2. Close the card. Back up existing files before replacing them. Copy [cards.tsv](../examples/cards.tsv) to that path or save your own UTF-8 text there. From Anki, export plain text with Tab separators and HTML disabled. Put the front and back in the first two columns. AnkiCraft reads neither `.apkg` packages nor media.
 3. Save the file and press **R** again. Each request rereads the files. No restart is needed for TSV edits.

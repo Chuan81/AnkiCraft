@@ -10,6 +10,10 @@ AnkiCraft v0.3.0（`AnkiCraft-0.3.0.jar`）默认使用 **OFFLINE** 离线模式
 
 ## 导入离线卡片
 
+「离线牌组标识」留空时使用下文的原有文件。要切换牌组，在模组配置中填写标识（例如 `spanish-1`），或在客户端 TOML 顶层设置 `offlineDeck = "spanish-1"`。按 **R** 即可在 `config/ankicraft/decks/spanish-1/cards.tsv` 创建示例卡。后续步骤请改用该目录。每个牌组在 TSV 同目录下单独保存 `progress.json`，即使卡片相同也各自计时。清空标识即可回到原牌组。
+
+标识限 1–32 个字符，仅允许 `a-z`、`0-9`、`_` 和 `-`。不接受 Windows 设备名（`con`、`prn`、`aux`、`nul`、`com0` 至 `com9`、`lpt0` 至 `lpt9`）、路径和符号链接。无效标识不会回退到原牌组。
+
 1. 设置 `mode = "OFFLINE"`，进入世界按 **R**。如果 `config/ankicraft/cards.tsv` 不存在，模组会创建一个示例文件。已有的空文件会保持为空。
 2. 关闭卡片，替换已有文件前先备份。将[示例 cards.tsv](../examples/cards.tsv) 复制到上述位置，或将自己的 UTF-8 文本保存到该路径。从 Anki 导出时选择纯文本、Tab 分隔，关闭 HTML，把正面和背面放在前两列。模组不直接读取 `.apkg`、图片或音频。
 3. 保存后再按 **R**。每次取卡都会重新读取文件，修改 TSV 后无需重启游戏。
