@@ -30,7 +30,7 @@ class ReviewScreen(
     private val visibleLines get() = ((panelHeight - 98) / lineStep).coerceAtLeast(1)
     private val maxScroll get() = (lines.size - visibleLines).coerceAtLeast(0)
 
-    override fun isPauseScreen() = false
+    override fun isPauseScreen() = minecraft?.isSingleplayer == true
 
     override fun init() {
         val text = if (showingBack) card.back else card.front
