@@ -4,10 +4,12 @@
 
 在 **Minecraft Java 版 1.21.1** 里复习闪卡。按 **R** 主动复习一张，也可以让睡醒等游戏事件触发复习。默认使用离线示例卡片，也可连接本机的 Anki。
 
+[下载 v0.3.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.3.0) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md) · [开发指南](docs/development.zh-CN.md)
+
 ## 安装 v0.3.0
 
 1. 准备 Minecraft 1.21.1 实例，使用 Java 21 和 **NeoForge 21.1 系列的 21.1.269 或更高版本**。
-2. 将 `AnkiCraft-0.3.0.jar` 和 **Kotlin for Forge**（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
+2. 将 `AnkiCraft-0.3.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
 3. 启动 NeoForge，在「模组」列表中确认已加载 **AnkiCraft**。只需在客户端安装，服务器无需安装。
 
 ## 第一次复习
@@ -64,7 +66,13 @@ apple	苹果
 
 | 任务 | Windows PowerShell | macOS / Linux |
 | --- | --- | --- |
-| 启动开发客户端 | `.\gradlew.bat runClient` | `sh gradlew runClient` |
-| 测试并构建 | `.\gradlew.bat build` | `sh gradlew build` |
+| 启动开发客户端 | `.\gradlew.bat runClient` | `./gradlew runClient` |
+| 测试并构建 | `.\gradlew.bat build` | `./gradlew build` |
 
 开发客户端的实例目录为 `run/`，构建产物位于 `build/libs/`。项目配置与其他任务见[开发指南](docs/development.zh-CN.md)。
+
+## 许可证
+
+AnkiCraft 采用 [MIT 许可证](LICENSE)。Gradle Wrapper 和单独安装的运行依赖请参见[第三方声明](THIRD_PARTY.md)。
+
+本项目为独立开发的非官方 Minecraft 模组，与 Mojang 和 Microsoft 无关联，也未获其认可。

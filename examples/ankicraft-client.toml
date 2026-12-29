@@ -1,0 +1,50 @@
+# Copy to config/ankicraft-client.toml with the game closed.
+# Use ANKI_CONNECT only if you want to submit grades to desktop Anki.
+mode = "OFFLINE"
+deck = ""
+port = 8765
+groupSize = 3
+pauseSingleplayer = true
+rewards = true
+cooldown = 180
+lowChance = 30
+mediumChance = 15
+highChance = 5
+
+# Each event accepts OFF, LOW, MEDIUM or HIGH.
+wakeUp = "LOW"
+eat = "MEDIUM"
+levelUp = "HIGH"
+
+[exploration]
+biome_change = "HIGH"
+walk_distance = "OFF"
+dismount = "MEDIUM"
+land = "OFF"
+stop_swimming = "OFF"
+stop_gliding = "OFF"
+dimension_change = "OFF"
+respawn = "OFF"
+
+[interaction]
+close_inventory = "OFF"
+close_container = "OFF"
+close_crafting = "OFF"
+close_furnace = "OFF"
+close_trade = "MEDIUM"
+close_enchant = "LOW"
+close_anvil = "LOW"
+close_book = "LOW"
+
+[survival]
+combat_end = "HIGH"
+recover_health = "OFF"
+effect_end = "OFF"
+tool_break = "OFF"
+full_hunger = "OFF"
+drink = "OFF"
+
+[gathering]
+mine_blocks = "OFF"
+pickup = "OFF"
+fish = "OFF"

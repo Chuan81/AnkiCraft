@@ -4,10 +4,12 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
+[Download v0.3.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.3.0) · [Card sources](docs/cards.md) · [28 events](docs/events.md) · [Development](docs/development.md)
+
 ## Install v0.3.0
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put `AnkiCraft-0.3.0.jar` and **Kotlin for Forge** (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. Put `AnkiCraft-0.3.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card
@@ -64,7 +66,13 @@ Set `JAVA_HOME` to a JDK 21 installation. From the repository root, run the Grad
 
 | Task | Windows PowerShell | macOS / Linux |
 | --- | --- | --- |
-| Launch the client | `.\gradlew.bat runClient` | `sh gradlew runClient` |
-| Test and build | `.\gradlew.bat build` | `sh gradlew build` |
+| Launch the client | `.\gradlew.bat runClient` | `./gradlew runClient` |
+| Test and build | `.\gradlew.bat build` | `./gradlew build` |
 
 The client uses `run/` as its instance directory. Build outputs go to `build/libs/`. See the [Development guide](docs/development.md) for project setup and other tasks.
+
+## License
+
+AnkiCraft is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for the Gradle Wrapper and separate runtime dependencies.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

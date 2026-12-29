@@ -1,11 +1,13 @@
 modLoader="kotlinforforge"
 loaderVersion="[5.14.0,6)"
-license="All Rights Reserved"
+license="MIT"
 
 [[mods]]
 modId="ankicraft"
 version="${modVersion}"
 displayName="AnkiCraft"
+authors="Chuan81"
+displayURL="https://github.com/Chuan81/AnkiCraft"
 description="Review flashcards during Minecraft gameplay."
 
 [[dependencies.ankicraft]]
