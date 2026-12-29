@@ -18,6 +18,7 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 | `pauseSingleplayer` | `true` | `true` or `false`. Pause a private singleplayer world while a card is open. |
 | `rewards` | `true` | `true` or `false`. Give an item for completing a group in private singleplayer. |
 | `cooldown` | `180` | 0–86400 seconds before another automatic request can start. |
+| `inviteOnly` | `false` | Enable **Gentle reminders** to show a 6-second HUD prompt. Press the review key (default **R**) to fetch a card. Ignoring it leaves gameplay uninterrupted. |
 | `lowChance` | `30` | 0–100% for all `LOW` events. |
 | `mediumChance` | `15` | 0–100% for all `MEDIUM` events. |
 | `highChance` | `5` | 0–100% for all `HIGH` events. |
@@ -87,7 +88,7 @@ These events require a direct return to gameplay with the menu closed. Switching
 2. **Merge repeats.** After a signal, the same event is ignored for 100 client tracking ticks (about 5 seconds), even with `cooldown = 0`. Repeats do not extend the window. Different events are tracked separately.
 3. **Wait briefly for safe conditions.** A signal can wait up to 80 tracking ticks (about 4 seconds) for the checks below, then expires. For example, a glide ending high above the ground may never produce a card. Tracking advances while the local player is alive and outside the world loading screen.
 4. **Try once.** Once safe, the event gets one chance. A failed roll, active cooldown or busy card reader or writer discards the attempt. Simultaneous events cannot start multiple reads. The 80-tick window does not wait out cooldowns.
-5. **Start the shared cooldown.** Any accepted read, including **R**, starts the timer immediately, even if no card is available or reading fails. A failed probability roll does not start it. Leaving the world clears pending signals and cooldown.
+5. **Start the shared cooldown.** The timer starts when a reminder appears or a normal read starts, even if no card is available. Pressing **R** during the countdown accepts the reminder without restarting the timer. After expiry **R** works as usual. Reminders require a visible HUD and a bound review key. Leaving the world clears the reminder, pending signals and cooldown.
 
 ### Safety and manual reviews
 

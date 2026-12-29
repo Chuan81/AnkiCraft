@@ -36,6 +36,8 @@ internal object ReviewConfig {
         .define("rewards", true)
     val cooldown = builder.comment("Minimum seconds between automatic prompts.")
         .defineInRange("cooldown", 180, 0, 86400)
+    val inviteOnly = builder.comment("Show a six-second reminder instead of automatically opening cards.")
+        .define("inviteOnly", false)
 
     // New events use their ID as the TOML key. Only the original keys need aliases.
     private val risks = buildMap<String, ModConfigSpec.EnumValue<Risk>> {
