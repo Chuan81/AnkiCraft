@@ -2,6 +2,7 @@ package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
 import io.github.chuan81.ankicraft.review.OfflineSource
+import io.github.chuan81.ankicraft.review.RetryDeck
 import io.github.chuan81.ankicraft.review.ReviewGate
 import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
@@ -24,6 +25,9 @@ internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
     private val gate = ReviewGate()
+    private val retryKey = KeyMapping("key.ankicraft.retry", GLFW.GLFW_KEY_K, "key.categories.ankicraft")
+    private val retries = RetryDeck()
+    private var retrySource: SourceSettings? = null
     private var group: ReviewGroup? = null
     private var groupSource: SourceSettings? = null
     private var saving = false
@@ -35,20 +39,38 @@ internal object ReviewClient {
         container.registerConfig(ModConfig.Type.CLIENT, ReviewConfig.spec)
         container.registerExtensionPoint(IConfigScreenFactory::class.java,
             IConfigScreenFactory { _, parent -> ConfigurationScreen(container, parent) })
-        bus.addListener { event: RegisterKeyMappingsEvent -> event.register(key) }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            event.register(key)
+            event.register(retryKey)
+        }
         ReviewEvents.register(
             onTrigger = { request(it) },
             onTick = {
+                if (retrySource != null && retrySource != ReviewConfig.source()) clearRetries()
                 while (key.consumeClick()) request()
+                while (retryKey.consumeClick()) practice()
                 val screen = client.screen
                 if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
             },
             onLogout = {
                 gate.reset()
+                clearRetries()
                 group = null
                 groupSource = null
             }
         )
+    }
+
+    private fun clearRetries() {
+        retries.clear()
+        retrySource = null
+    }
+
+    private fun practice() {
+        if (saving || gate.pending || !ready(true)) return
+        val cards = retries.snapshot()
+        if (cards.isEmpty()) message("retry_empty")
+        else client.setScreen(ReviewScreen(cards))
     }
 
     internal fun ready(manual: Boolean): Boolean {
@@ -101,7 +123,14 @@ internal object ReviewClient {
                             if (client.player !== player || group !== current) return@saved
                             if (!saved) {
                                 message("save_error")
-                            } else if (current.record(card)) {
+                                return@saved
+                            }
+                            if (settings == ReviewConfig.source()) {
+                                if (retrySource != settings) clearRetries()
+                                retrySource = settings
+                                retries.record(card, rating)
+                            }
+                            if (current.record(card)) {
                                 group = null
                                 message("complete", size)
                                 if (client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()

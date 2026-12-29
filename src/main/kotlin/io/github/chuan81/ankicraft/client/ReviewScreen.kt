@@ -12,12 +12,19 @@ import org.lwjgl.glfw.GLFW
 
 private const val KEY = "screen.ankicraft.review"
 
-class ReviewScreen(
-    private val card: Card,
-    completed: Int,
-    groupSize: Int,
-    private val onGrade: (Rating) -> Unit
-) : Screen(Component.translatable("$KEY.title", completed, groupSize)) {
+class ReviewScreen private constructor(
+    title: Component,
+    private val cards: List<Card>,
+    private val onGrade: ((Rating) -> Unit)?
+) : Screen(title) {
+    constructor(card: Card, completed: Int, groupSize: Int, onGrade: (Rating) -> Unit) :
+        this(Component.translatable("$KEY.title", completed, groupSize), listOf(card), onGrade)
+
+    internal constructor(cards: List<Card>) :
+        this(Component.translatable("$KEY.practice"), cards, null)
+
+    private var index = 0
+    private val card get() = cards[index]
     private var showingBack = false
     private var submitted = false
     private var spaceDown = false
@@ -45,6 +52,19 @@ class ReviewScreen(
                 .bounds(width / 2 - 70, bottom - 66, 140, 20).build()
         )
 
+        if (onGrade == null) {
+            val size = minOf(112, (panelWidth - 28) / 2)
+            fun navigation(label: String, x: Int, step: Int) {
+                val button = Button.builder(Component.translatable("$KEY.$label")) { moveCard(step) }
+                    .bounds(x, bottom - 42, size, 20).build()
+                button.active = index + step in cards.indices
+                addRenderableWidget(button)
+            }
+            navigation("previous", width / 2 - size - 2, -1)
+            navigation("next", width / 2 + 2, 1)
+            return
+        }
+
         val gap = 4
         val size = (panelWidth - 24 - 3 * gap) / 4
         Rating.entries.forEachIndexed { index, rating ->
@@ -63,6 +83,14 @@ class ReviewScreen(
         }
     }
 
+    private fun moveCard(step: Int) {
+        if (index + step !in cards.indices) return
+        index += step
+        showingBack = false
+        firstLine = 0
+        rebuildWidgets()
+    }
+
     private fun flip() {
         showingBack = !showingBack
         firstLine = 0
@@ -70,6 +98,7 @@ class ReviewScreen(
     }
 
     private fun grade(rating: Rating) {
+        val submit = onGrade ?: return
         val client = minecraft ?: return
         if (!showingBack || submitted || client.screen !== this) return
         submitted = true
@@ -79,10 +108,14 @@ class ReviewScreen(
             submitted = false
             return
         }
-        onGrade(rating)
+        submit(rating)
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        if (onGrade == null && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
+            moveCard(if (keyCode == GLFW.GLFW_KEY_LEFT) -1 else 1)
+            return true
+        }
         when (keyCode) {
             GLFW.GLFW_KEY_SPACE -> {
                 if (!spaceDown) flip()
@@ -141,6 +174,8 @@ class ReviewScreen(
             graphics.fill(right - 10, top + 30, right - 8, top + 30 + track, 0x504F7399)
             graphics.fill(right - 10, y, right - 8, y + thumb, accent or 0xFF000000.toInt())
         }
-        graphics.drawCenteredString(font, Component.translatable("$KEY.hint"), width / 2, bottom - 15, 0xADBFD3)
+        val hint = if (onGrade == null) Component.translatable("$KEY.practice_hint", index + 1, cards.size)
+            else Component.translatable("$KEY.hint")
+        graphics.drawCenteredString(font, hint, width / 2, bottom - 15, 0xADBFD3)
     }
 }

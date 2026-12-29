@@ -19,12 +19,19 @@ Join a world, stand somewhere safe and press **R**. The first offline review cre
 | Control | Action |
 | --- | --- |
 | **R** | Request one card, bypassing the automatic chance and cooldown |
+| **K** | Practice this session’s **Again** and **Hard** cards locally |
 | **Space** | Flip between the question and answer |
 | **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
 | **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
 | **Esc** | Close the card without grading it |
 
 Each review opens one card. A group counts **3 distinct cards** by default, adjustable from 1 to 20. Both manual and automatic reviews count once the grade is saved. Leaving the world resets the group counter and keeps saved grades.
+
+### Practice difficult cards
+
+Press **K** in the world to browse up to 32 cards, newest first. Use **← / →** to switch cards, **Space** to flip and **Esc** to close. Rebind K under **Controls → Key Binds → AnkiCraft**. Practice uses in-memory copies only. It never contacts Anki, submits grades, advances groups or grants rewards.
+
+Only saved grades count. Grading the same card **Good** or **Easy** in a normal review removes it. Leaving the world or changing the mode, deck or port clears the list.
 
 ## Choose a card source
 

@@ -3,7 +3,8 @@ package io.github.chuan81.ankicraft.review
 /** Client thread only. Invalidate any outstanding read when the player disconnects. */
 internal class ReviewGate {
     private var session = 0L
-    private var pending = false
+    var pending = false
+        private set
     private var lastPrompt: Long? = null
 
     fun begin(now: Long, cooldownSeconds: Int, chance: Int, roll: Int, manual: Boolean): Long? {
