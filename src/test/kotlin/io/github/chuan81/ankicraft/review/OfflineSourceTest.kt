@@ -92,6 +92,61 @@ class OfflineSourceTest {
         review(Rating.HARD, Duration.ofDays(1))
     }
 
+    private fun twoWay(at: Instant = Instant.EPOCH) =
+        OfflineSource(directory, Clock.fixed(at, ZoneOffset.UTC), reverseCards = true)
+
+    @Test
+    fun reverseKeepsLegacyProgressAndSurvivesBeingSwitchedOff() {
+        Files.writeString(deck, "Hello\t你好\n")
+        val forward = checkNotNull(open().next())
+        assertEquals("dbe69887167fc2fbc17602e0ccf757343fbc5bb0ba62b174e0f32dde99353467-1", forward.id)
+        open().grade(forward, Rating.GOOD)
+        assertNull(open().next())
+
+        val reverse = checkNotNull(twoWay().next())
+        assertEquals("你好", reverse.front)
+        assertEquals("Hello", reverse.back)
+        assertNotEquals(forward.id, reverse.id)
+        twoWay().grade(reverse, Rating.AGAIN)
+        assertNull(twoWay().next())
+        val minute = Instant.EPOCH.plusSeconds(60)
+        assertNull(open(minute).next())
+        assertEquals(reverse, twoWay(minute).next())
+
+        Files.writeString(deck, "new\tcard\nHello\t你好\n")
+        open().grade(checkNotNull(open().next()), Rating.HARD)
+        assertEquals(reverse, twoWay(minute).next())
+        Files.writeString(deck, "Hello\t你好\n")
+        assertEquals(forward, open(Instant.EPOCH.plus(Duration.ofDays(3))).next())
+    }
+
+    @Test
+    fun alternatesAcrossReopensEvenWhenTheOtherDirectionIsAlreadyDue() {
+        Files.writeString(deck, "one\t一\ntwo\t二\n")
+        val first = checkNotNull(twoWay().next())
+        assertEquals("one", first.front)
+        twoWay().grade(first, Rating.AGAIN)
+        val minute = Instant.EPOCH.plusSeconds(60)
+        val second = checkNotNull(twoWay(minute).next())
+        assertEquals("二", second.front)
+        twoWay(minute).grade(second, Rating.AGAIN)
+        assertEquals(first, twoWay(minute).next())
+        twoWay(minute).grade(first, Rating.GOOD)
+        assertEquals("一", twoWay(minute).next()?.front)
+    }
+
+    @Test
+    fun duplicatePairsRemainDistinctAndIdenticalSidesAreNotDoubled() {
+        Files.writeString(deck, "A\tB\nA\tB\nsame\tsame\n")
+        val source = twoWay()
+        val cards = generateSequence { source.next()?.also { source.grade(it, Rating.GOOD) } }
+            .take(6).toList()
+        assertEquals(5, cards.size)
+        assertEquals(5, cards.map { it.id }.toSet().size)
+        assertEquals(2, cards.count { it.front == "B" })
+        assertNull(twoWay().next())
+    }
+
     @Test
     fun failedReplacementKeepsCardEligible() {
         val source = open()

@@ -23,6 +23,8 @@
   "ankicraft.configuration.mode.offline": "Offline cards",
   "ankicraft.configuration.mode.anki_connect": "AnkiConnect",
   "ankicraft.configuration.mode.tooltip": "Offline mode reads config/ankicraft/cards.tsv. AnkiConnect saves grades in your local Anki collection.",
+  "ankicraft.configuration.reverseCards": "Two-way offline cards",
+  "ankicraft.configuration.reverseCards.tooltip": "Alternate between front-first and back-first reviews. Each direction has its own schedule. Turn off to hide reverse cards without losing their progress.",
   "ankicraft.configuration.deck": "Anki deck",
   "ankicraft.configuration.deck.tooltip": "Applies to AnkiConnect only. Leave blank to include all decks.",
   "ankicraft.configuration.port": "AnkiConnect port",
