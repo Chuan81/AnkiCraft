@@ -93,6 +93,45 @@ class OfflineSourceTest {
     }
 
     @Test
+    fun clozeGroupsShareAnAnswerButKeepIndependentSchedules() {
+        val row = "{{c2::Paris::city}} is in {{c1::France}}. Visit {{c2::Paris}}!\tEurope\n"
+        Files.writeString(deck, row)
+        val source = open()
+        val city = checkNotNull(source.next())
+        assertEquals("[city] is in France. Visit [...]!", city.front)
+        assertEquals("Paris is in France. Visit Paris!\n\nEurope", city.back)
+        source.grade(city, Rating.GOOD)
+        val other = open()
+        val country = checkNotNull(other.next())
+        assertEquals("Paris is in [...]. Visit Paris!", country.front)
+        assertEquals(city.back, country.back)
+        assertNotEquals(city.id, country.id)
+        other.grade(country, Rating.AGAIN)
+        assertNull(open().next())
+        Files.writeString(deck, "new\tcard\n$row")
+        assertEquals(country, open(Instant.EPOCH.plusSeconds(60)).next())
+    }
+
+    @Test
+    fun clozeSupportsOptionalNotesMultilineTextAndDuplicates() {
+        Files.writeString(deck, "\"{{c1::你\n好}}\"\t\n{{c1::你\\n好}}\nmissing\n")
+        val (first, second) = readOfflineCards(deck).also { assertEquals(2, it.size) }
+        assertEquals("[...]", first.front)
+        assertEquals("你\n好", first.back)
+        assertNotEquals(first.id, second.id)
+        assertEquals(first.copy(id = second.id), second)
+    }
+
+    @Test
+    fun preservesOrdinaryProgressAndLeavesUnsupportedMarkupLiteral() {
+        val invalid = listOf("{{c0::x}}", "{{c1:: }}", "{{c1::a {{c2::b}}}}", "{{c1::open")
+        Files.writeString(deck, "Hello\t你好\n" + invalid.joinToString("") { "$it\tback\n" })
+        val cards = readOfflineCards(deck)
+        assertEquals("dbe69887167fc2fbc17602e0ccf757343fbc5bb0ba62b174e0f32dde99353467-1", cards.first().id)
+        assertEquals(invalid, cards.drop(1).map { it.front })
+    }
+
+    @Test
     fun failedReplacementKeepsCardEligible() {
         val source = open()
         val first = checkNotNull(source.next())

@@ -22,7 +22,7 @@
   "ankicraft.configuration.mode": "复习模式",
   "ankicraft.configuration.mode.offline": "离线卡片",
   "ankicraft.configuration.mode.anki_connect": "连接 Anki",
-  "ankicraft.configuration.mode.tooltip": "离线模式读取 config/ankicraft/cards.tsv。连接 Anki 后，评分会写回本机 Anki。",
+  "ankicraft.configuration.mode.tooltip": "离线模式读取 config/ankicraft/cards.tsv。在首列写入 {{c1::答案::提示}} 即可制作填空卡。连接 Anki 后，评分会写回本机 Anki。",
   "ankicraft.configuration.deck": "Anki 牌组",
   "ankicraft.configuration.deck.tooltip": "仅连接 Anki 时生效。留空使用所有牌组。",
   "ankicraft.configuration.port": "AnkiConnect 端口",
