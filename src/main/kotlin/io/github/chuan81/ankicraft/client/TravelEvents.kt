@@ -72,7 +72,7 @@ internal class TravelEvents {
     private fun checkBiome(player: LocalPlayer, trigger: (String) -> Unit) {
         val level = player.level()
         val pos = player.blockPosition()
-        if (!level.hasChunkAt(pos)) {
+        if (level.chunkSource.getChunkNow(pos.x shr 4, pos.z shr 4) == null) {
             candidate = null
             return
         }
