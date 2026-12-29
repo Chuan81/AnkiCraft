@@ -18,6 +18,7 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 | `pauseSingleplayer` | `true` | `true` or `false`. Pause a private singleplayer world while a card is open. |
 | `rewards` | `true` | `true` or `false`. Give an item for completing a group in private singleplayer. |
 | `cooldown` | `180` | 0–86400 seconds before another automatic request can start. |
+| `alertRadius` | `0` | Monster alert radius in blocks (0–32). Set to 0 to disable. Try 12 in survival. |
 | `lowChance` | `30` | 0–100% for all `LOW` events. |
 | `mediumChance` | `15` | 0–100% for all `MEDIUM` events. |
 | `highChance` | `5` | 0–100% for all `HIGH` events. |
@@ -92,7 +93,8 @@ These events require a direct return to gameplay with the menu closed. Switching
 ### Safety and manual reviews
 
 - **Both modes** require an active game window, no open screen or overlay, and a living, awake player outside spectator mode and the hurt animation. AnkiCraft checks again after fetching, discarding results if the player or card source settings changed. Taking a hit closes an open card without submitting a grade.
-- **Automatic reviews** also require standing on the ground, not on fire, with your head above water, off vehicles and mounts, and outside elytra flight. These checks do not detect nearby enemies.
+- **Automatic reviews** also require standing on the ground, not on fire, with your head above water, off vehicles and mounts, and outside elytra flight.
+- **Monster alert** uses the same 80-tick window. Outside Creative, nearby enemies with a clear line of sight (even behind you) delay the attempt. Neutral mobs such as endermen need a visible aggression signal. The client can miss threats. If danger appears during a read, the result is discarded and the cooldown still applies.
 - **R** bypasses probability, cooldown and the extra automatic checks. It cannot interrupt a read or save. Use it in a safe spot. If there are no eligible cards, manual review shows a message and automatic review stays silent.
 
 ### Groups, pause and rewards

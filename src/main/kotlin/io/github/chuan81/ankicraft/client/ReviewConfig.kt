@@ -36,6 +36,8 @@ internal object ReviewConfig {
         .define("rewards", true)
     val cooldown = builder.comment("Minimum seconds between automatic prompts.")
         .defineInRange("cooldown", 180, 0, 86400)
+    val alertRadius = builder.comment("Delay automatic reviews near visible enemies (blocks, 0 disables).")
+        .defineInRange("alertRadius", 0, 0, 32)
 
     // New events use their ID as the TOML key. Only the original keys need aliases.
     private val risks = buildMap<String, ModConfigSpec.EnumValue<Risk>> {

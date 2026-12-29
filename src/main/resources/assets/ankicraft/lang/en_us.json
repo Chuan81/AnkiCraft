@@ -34,6 +34,8 @@
   "ankicraft.configuration.rewards": "Review rewards",
   "ankicraft.configuration.rewards.tooltip": "Get a random keepsake per group in private singleplayer only.",
   "ankicraft.configuration.cooldown": "Cooldown (seconds)",
+  "ankicraft.configuration.alertRadius": "Monster alert radius (blocks)",
+  "ankicraft.configuration.alertRadius.tooltip": "Delay automatic reviews for up to 4 seconds near enemies in line of sight. Manual reviews remain available. Set to 0 to disable (0–32).",
   "ankicraft.configuration.cooldown.tooltip": "Minimum time between automatic reviews. Set to 0 to disable the cooldown.",
   "ankicraft.configuration.risk.off": "Off",
   "ankicraft.configuration.risk.low": "Low risk",

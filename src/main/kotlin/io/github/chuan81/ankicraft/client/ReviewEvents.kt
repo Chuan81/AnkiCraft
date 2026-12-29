@@ -1,6 +1,7 @@
 package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.ActivityBuffer
+import io.github.chuan81.ankicraft.review.ThreatCheck
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ReceivingLevelScreen
 import net.minecraft.client.player.LocalPlayer
@@ -18,6 +19,7 @@ object ReviewEvents {
         val actions = ActionEvents()
         val encounters = EncounterEvents()
         val events = ActivityBuffer()
+        val threats = ThreatCheck()
         var previousLevel = player.experienceLevel
         var wasSleeping = player.isSleeping
         val signal: (String) -> Unit = events::signal
@@ -50,7 +52,11 @@ object ReviewEvents {
                 state.travel.tick(player, state.signal)
                 state.actions.tick(player, state.signal)
                 state.encounters.tick(player, state.signal)
-                state.events.tick(ReviewClient.ready(false), onTrigger)
+                val ready = state.events.hasPending && ReviewClient.ready(false) &&
+                    state.threats.safe(player.tickCount, ReviewConfig.alertRadius.get()) { radius ->
+                        player.hasThreat(radius)
+                    }
+                state.events.tick(ready, onTrigger)
             }
             onTick()
         }
