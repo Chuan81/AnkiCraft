@@ -37,12 +37,54 @@ internal object ReviewConfig {
     val cooldown = builder.comment("Minimum seconds between automatic prompts.")
         .defineInRange("cooldown", 180, 0, 86400)
 
-    private val wakeUp = builder.comment("Risk after waking up. OFF disables this event.")
-        .defineEnum("wakeUp", Risk.LOW)
-    private val eat = builder.comment("Risk after eating. OFF disables this event.")
-        .defineEnum("eat", Risk.MEDIUM)
-    private val levelUp = builder.comment("Risk after gaining a level. OFF disables this event.")
-        .defineEnum("levelUp", Risk.HIGH)
+    // New events use their ID as the TOML key. Only the original keys need aliases.
+    private val risks = buildMap<String, ModConfigSpec.EnumValue<Risk>> {
+        fun register(id: String, default: Risk, key: String = id) {
+            check(id !in this) { "Duplicate review event: $id" }
+            put(id, builder.defineEnum(key, default))
+        }
+
+        register("wake_up", Risk.LOW, "wakeUp")
+        register("eat", Risk.MEDIUM)
+        register("level_up", Risk.HIGH, "levelUp")
+
+        builder.push("exploration")
+        register("biome_change", Risk.HIGH)
+        register("walk_distance", Risk.OFF)
+        register("dismount", Risk.MEDIUM)
+        register("land", Risk.OFF)
+        register("stop_swimming", Risk.OFF)
+        register("stop_gliding", Risk.OFF)
+        register("dimension_change", Risk.OFF)
+        register("respawn", Risk.OFF)
+        builder.pop()
+
+        builder.push("interaction")
+        register("close_inventory", Risk.OFF)
+        register("close_container", Risk.OFF)
+        register("close_crafting", Risk.OFF)
+        register("close_furnace", Risk.OFF)
+        register("close_trade", Risk.MEDIUM)
+        register("close_enchant", Risk.LOW)
+        register("close_anvil", Risk.LOW)
+        register("close_book", Risk.LOW)
+        builder.pop()
+
+        builder.push("survival")
+        register("combat_end", Risk.HIGH)
+        register("recover_health", Risk.OFF)
+        register("effect_end", Risk.OFF)
+        register("tool_break", Risk.OFF)
+        register("full_hunger", Risk.OFF)
+        register("drink", Risk.OFF)
+        builder.pop()
+
+        builder.push("gathering")
+        register("mine_blocks", Risk.OFF)
+        register("pickup", Risk.OFF)
+        register("fish", Risk.OFF)
+        builder.pop()
+    }
 
     private val lowChance = builder.comment("Review chance (%) for low-risk events.")
         .defineInRange("lowChance", 30, 0, 100)
@@ -55,13 +97,7 @@ internal object ReviewConfig {
     fun source() = SourceSettings(mode.get(), deck.get().trim(), port.get())
 
     fun chanceFor(event: String): Int {
-        val risk = when (event) {
-            "wake_up" -> wakeUp.get()
-            "eat" -> eat.get()
-            "level_up" -> levelUp.get()
-            else -> Risk.OFF
-        }
-        return when (risk) {
+        return when (risks[event]?.get() ?: Risk.OFF) {
             Risk.OFF -> 0
             Risk.LOW -> lowChance.get()
             Risk.MEDIUM -> mediumChance.get()
