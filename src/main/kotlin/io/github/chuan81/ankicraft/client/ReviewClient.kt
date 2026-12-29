@@ -73,7 +73,7 @@ internal object ReviewClient {
             val result = runCatching {
                 val source: ReviewSource = when (settings.mode) {
                     Mode.OFFLINE -> OfflineSource(directory)
-                    Mode.ANKI_CONNECT -> AnkiConnectSource(settings.deck, settings.port)
+                    Mode.ANKI_CONNECT -> AnkiConnectSource(settings.deck, settings.port, settings.tag)
                 }
                 source to source.next()
             }

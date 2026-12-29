@@ -18,7 +18,7 @@ private enum class Risk : TranslatableEnum {
         Component.translatable("ankicraft.configuration.risk.${name.lowercase()}")
 }
 
-internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int)
+internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int, val tag: String)
 
 internal object ReviewConfig {
     private val builder = ModConfigSpec.Builder()
@@ -26,6 +26,8 @@ internal object ReviewConfig {
         .defineEnum("mode", Mode.OFFLINE)
     private val deck = builder.comment("Anki deck name. Empty selects all decks.")
         .define("deck", "")
+    private val tag = builder.comment("One exact Anki tag without spaces. Empty disables tag filtering.")
+        .define("tag", "")
     private val port = builder.comment("AnkiConnect on 127.0.0.1 only.")
         .defineInRange("port", 8765, 1, 65535)
     val groupSize = builder.comment("Cards per review group.")
@@ -94,7 +96,8 @@ internal object ReviewConfig {
         .defineInRange("highChance", 5, 0, 100)
     val spec: ModConfigSpec = builder.build()
 
-    fun source() = SourceSettings(mode.get(), deck.get().trim(), port.get())
+    fun source() = SourceSettings(mode.get(), deck.get().trim(), port.get(),
+        if (mode.get() == Mode.ANKI_CONNECT) tag.get().trim() else "")
 
     fun chanceFor(event: String): Int {
         return when (risks[event]?.get() ?: Risk.OFF) {
