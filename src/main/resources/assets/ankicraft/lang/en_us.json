@@ -1,0 +1,12 @@
+{
+  "screen.ankicraft.review.title": "AnkiCraft Review",
+  "screen.ankicraft.review.front": "Front",
+  "screen.ankicraft.review.back": "Back",
+  "screen.ankicraft.review.show_front": "Show front  [Space]",
+  "screen.ankicraft.review.show_back": "Show answer  [Space]",
+  "screen.ankicraft.review.again": "%s Again",
+  "screen.ankicraft.review.hard": "%s Hard",
+  "screen.ankicraft.review.good": "%s Good",
+  "screen.ankicraft.review.easy": "%s Easy",
+  "screen.ankicraft.review.hint": "Wheel to scroll   ·   Esc to skip"
+}
