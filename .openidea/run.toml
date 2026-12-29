@@ -1,0 +1,23 @@
+[[configurations]]
+id = "user:ankicraft-client"
+name = "AnkiCraft Client (1.21.1)"
+kind = "gradle"
+command = '.\dev.cmd'
+args = ["runClient"]
+cwd = "."
+
+[[configurations]]
+id = "user:ankicraft-build"
+name = "AnkiCraft Build"
+kind = "gradle"
+command = '.\dev.cmd'
+args = ["build"]
+cwd = "."
+
+[[configurations]]
+id = "user:ankicraft-server"
+name = "AnkiCraft Server"
+kind = "gradle"
+command = '.\dev.cmd'
+args = ["runServer"]
+cwd = "."

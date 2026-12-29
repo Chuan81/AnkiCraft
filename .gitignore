@@ -1,0 +1,10 @@
+.tools/
+.gradle/
+.kotlin/
+build/
+run/
+.idea/
+*.log
+.openidea/settings.toml
+.openidea/run.local.toml
+.worktrees/

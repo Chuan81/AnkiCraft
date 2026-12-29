@@ -1,0 +1,23 @@
+modLoader="kotlinforforge"
+loaderVersion="[5.14.0,6)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="ankicraft"
+version="${modVersion}"
+displayName="AnkiCraft"
+description="Review flashcards during Minecraft gameplay."
+
+[[dependencies.ankicraft]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.269,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ankicraft]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

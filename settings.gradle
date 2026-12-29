@@ -1,0 +1,16 @@
+pluginManagement {
+    // The Kotlin language server uses the Gradle Tooling API with a separate daemon.
+    def proxy = providers.environmentVariable('ANKICRAFT_IDE_PROXY').orNull
+    if (proxy) {
+        def address = new URI(proxy)
+        ['http', 'https'].each { scheme ->
+            System.setProperty("${scheme}.proxyHost", address.host)
+            System.setProperty("${scheme}.proxyPort", address.port.toString())
+        }
+    }
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+rootProject.name = 'AnkiCraft'
