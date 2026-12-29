@@ -18,6 +18,10 @@ repositories {
 
 dependencies {
     implementation 'thedarkcolour:kotlinforforge-neoforge:5.14.0'
+
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
 neoForge {
@@ -39,11 +43,6 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') {
         expand modVersion: project.version
     }
-}
-
-dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
 test { useJUnitPlatform() }
