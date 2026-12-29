@@ -1,0 +1,56 @@
+# Developing AnkiCraft
+
+[README](../README.md) · [Cards](cards.md) · [Events](events.md) · [简体中文](development.zh-CN.md)
+
+## Build and run
+
+Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in the directory containing [settings.gradle](../settings.gradle). Use the checked-in [Gradle 9.2.1 wrapper](../gradle/wrapper/gradle-wrapper.properties). Check the JVM with `.\gradlew.bat --version` on Windows or `./gradlew --version` on macOS/Linux.
+
+[build.gradle](../build.gradle) targets Minecraft Java 1.21.1 with NeoForge 21.1.269, ModDevGradle 2.0.152, Kotlin 2.5.0 and KotlinForForge NeoForge 5.14.0. Gradle supplies KotlinForForge for development runs. Install a compatible KotlinForForge 5.x separately in a regular NeoForge instance.
+
+| Task | Windows (PowerShell) | macOS / Linux |
+| --- | --- | --- |
+| Run JUnit tests | `.\dev.cmd test` | `./gradlew test` |
+| Build and test | `.\dev.cmd build` | `./gradlew build` |
+| Launch the client | `.\dev.cmd runClient` | `./gradlew runClient` |
+| Launch the server without a GUI | `.\dev.cmd runServer` | `./gradlew runServer` |
+
+The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
+
+For **v0.3.0**, the release file is `AnkiCraft-0.3.0.jar`. Check `build/libs/` for local output. The filename follows the project version in `build.gradle`, so a checkout with `0.3.0-dev` produces `AnkiCraft-0.3.0-dev.jar`. The same version is expanded into [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml) during resource processing.
+
+## OpenIDEA and proxies
+
+Open the repository root in OpenIDEA. On Windows press **Alt+Shift+F10** and select a [run configuration](../.openidea/run.toml). **AnkiCraft Client (1.21.1)**, **AnkiCraft Build** and **AnkiCraft Server** invoke the Windows commands above. On a new machine select your local JDK and language server. Keep machine-specific paths in `.openidea/settings.toml`.
+
+If dependency downloads fail, check which process is making the request.
+
+- **Windows terminal and run configurations.** [dev.cmd](../dev.cmd) calls [dev.ps1](../dev.ps1), which prefers `.tools/jdk-21.0.13.1+2` when it contains `bin/javac.exe`. It reads an enabled Windows proxy in `host:port` or `http://host:port` form and sets HTTP and HTTPS properties through `JAVA_TOOL_OPTIONS` for that invocation. Use `.\gradlew.bat test` to bypass this script.
+- **OpenIDEA.** Check **Settings → Appearance & Behavior → System Settings → HTTP Proxy**.
+- **Kotlin language server.** Its Gradle Tooling API uses a separate daemon. Set `ANKICRAFT_IDE_PROXY` in the language server environment in `.openidea/settings.toml` to a URI with a scheme, host and explicit port, such as `http://127.0.0.1:7890`. [settings.gradle](../settings.gradle) reads it for both HTTP and HTTPS. Update it when the proxy port changes, or unset it for a direct connection.
+
+[AnkiConnectSource](../src/main/kotlin/io/github/chuan81/ankicraft/review/AnkiConnectSource.kt) explicitly bypasses proxies for local AnkiConnect requests.
+
+## Test a change
+
+The [JUnit 5 tests](../src/test/kotlin/io/github/chuan81/ankicraft/review) cover the activity buffer, request gate, review groups and both card sources. The AnkiConnect tests use a loopback HTTP server on a temporary port. They require no running Anki instance.
+
+To run one suite, use `.\dev.cmd test --tests "*ActivityBufferTest"` or `./gradlew test --tests "*ActivityBufferTest"`. Open `build/reports/tests/test/index.html` for results.
+
+For a client smoke test, launch `runClient`, enter a world in `OFFLINE` mode and press **R**. The first read creates `run/config/ankicraft/cards.tsv` if missing. Flip with **Space**, grade with **1–4** and check `progress.json` beside the TSV. Pressing **Esc** should skip without grading. The client config is `run/config/ankicraft-client.toml`. Use a test deck for live AnkiConnect checks because grades change real cards.
+
+## How a review reaches the screen
+
+1. [AnkiCraft.kt](../src/main/kotlin/io/github/chuan81/ankicraft/AnkiCraft.kt) registers [ReviewClient](../src/main/kotlin/io/github/chuan81/ankicraft/client/ReviewClient.kt) only on the client. It sets up the config, key binding and event callbacks.
+2. [ReviewEvents](../src/main/kotlin/io/github/chuan81/ankicraft/client/ReviewEvents.kt) tracks the local player, calls the travel, action and encounter detectors and collects NeoForge and [mixin signals](../src/main/kotlin/io/github/chuan81/ankicraft/client/mixin/Activities.kt). [ActivityBuffer](../src/main/kotlin/io/github/chuan81/ankicraft/review/ActivityBuffer.kt) coalesces the same ID for 100 ticks and waits up to 80 ticks for safe conditions.
+3. [ReviewConfig](../src/main/kotlin/io/github/chuan81/ankicraft/client/ReviewConfig.kt) maps an ID to a risk tier and probability. [ReviewGate](../src/main/kotlin/io/github/chuan81/ankicraft/review/ReviewGate.kt) checks probability, cooldown and outstanding reads. **R** bypasses probability and cooldown. Logout invalidates pending reads.
+4. A single worker runs [ReviewSource](../src/main/kotlin/io/github/chuan81/ankicraft/review/ReviewSource.kt) reads and grades. The client rechecks the player, settings and readiness before showing [ReviewScreen](../src/main/kotlin/io/github/chuan81/ankicraft/client/ReviewScreen.kt). The source that supplied the card saves its grade. Only successful grades count toward [ReviewGroup](../src/main/kotlin/io/github/chuan81/ankicraft/review/ReviewGroup.kt), once per card ID per group.
+
+## Add an event
+
+For example, to prompt after closing a brewing stand, use `close_brewing` consistently. This is an example extension.
+
+1. In [ActionEvents.tick](../src/main/kotlin/io/github/chuan81/ankicraft/client/ActionEvents.kt), import `net.minecraft.client.gui.screens.inventory.BrewingStandScreen` and add `is BrewingStandScreen -> "close_brewing"` to the screen mapping before `else`. The existing transition check emits only on a direct return to gameplay. For other events, follow `TravelEvents` or `EncounterEvents` for state changes, or call `ReviewEvents.signal(id)` from a local-player callback. Keep per-player state in `Tracking`. Route signals through the buffer so safety checks and cooldowns apply.
+2. In `ReviewConfig.risks`, add `register("close_brewing", Risk.OFF)` between `builder.push("interaction")` and its matching `builder.pop()`. New IDs double as TOML keys. Unknown IDs have zero chance.
+3. Add `ankicraft.configuration.close_brewing` and `ankicraft.configuration.close_brewing.tooltip` in [en_us.json](../src/main/resources/assets/ankicraft/lang/en_us.json) and [zh_cn.json](../src/main/resources/assets/ankicraft/lang/zh_cn.json). Update [Events](events.md) and [its Chinese edition](events.zh-CN.md).
+4. Run the tests. In the development client, leave an eligible offline card, enable only this event, set its tier to 100% and cooldown to zero. Stand safely on the ground. Opening the screen should do nothing. Closing it should prompt once. Skip with **Esc**, then try again after at least 100 client ticks. Verify that switching screens, loading a world and disabling the event produce no prompt.

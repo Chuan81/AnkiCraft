@@ -38,7 +38,7 @@ for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
 
-@rem Find java.exe
+@rem Modified for AnkiCraft: use the optional project JDK if JAVA_HOME is unset.
 if not defined JAVA_HOME if exist "%APP_HOME%\.tools\jdk-21.0.13.1+2\bin\javac.exe" set "JAVA_HOME=%APP_HOME%\.tools\jdk-21.0.13.1+2"
 if defined JAVA_HOME goto findJavaFromJavaHome
 

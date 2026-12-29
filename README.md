@@ -1,70 +1,78 @@
 # AnkiCraft
 
-Minecraft Java 1.21.1 的 NeoForge 复习模组。默认离线使用，安装匹配的 KotlinForForge 后即可开始。
+English · [简体中文](README.zh-CN.md)
 
-## 第一次复习
+Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-1. 进入世界，按 **R** 读取一张卡。可在「选项 → 控制 → 按键绑定 → AnkiCraft」改键。
-2. 空格翻面，滚轮或 PageUp / PageDown 查看长文本。看到答案后按 **1 / 2 / 3 / 4** 分别选择再来、困难、良好、简单。Esc 跳过，不提交评分。
-3. 在「模组 → AnkiCraft → 配置」切换模式，也可以在游戏关闭时编辑实例目录下的 `config/ankicraft-client.toml`。开发客户端的实例目录是 `run/`。
+[Download v0.3.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.3.0) · [Card sources](docs/cards.md) · [28 events](docs/events.md) · [Development](docs/development.md)
 
-## 事件、暂停与奖励
+## Install v0.3.0
 
-在「模组 → AnkiCraft → 配置 → 复习与事件设置」中为每个事件选择低、中、高风险或关闭。同一风险档的事件共用一项触发概率。各档可设 0–100%，默认冷却 180 秒。手动按 R 可跳过概率和冷却。
+1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
+2. Put `AnkiCraft-0.3.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
-共有 **28 个事件**，其中 10 个默认开启。睡醒、进食、升级保留在设置首页，其余 25 个位于四个子菜单。
+## Review your first card
 
-| 设置位置 | 低风险 · 30% | 中风险 · 15% | 高风险 · 5% | 默认关闭，可自行开启 |
-|---|---|---|---|---|
-| 首页 | 睡醒 | 进食 | 升级 | — |
-| 探索与移动 | — | 下坐骑或车船 | 进入新群系并停留 5 秒 | 步行 500 格、落差至少 3 格后着陆、结束游泳、结束鞘翅飞行、切换维度、重生 |
-| 日常交互 | 关闭附魔台、铁砧、书本 | 关闭交易界面 | — | 关闭背包、容器、工作台、熔炉类界面 |
-| 生存 | — | — | 受伤后连续 10 秒未再受伤 | 回满生命、效果消失、主手工具损坏、饥饿值回满、饮用完成 |
-| 采集 | — | — | — | 每挖掘 16 个方块、拾取物品、收回钓竿 |
+Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R** under **Options → Controls → Key Binds → AnkiCraft**.
 
-例如，希望只在关闭工作台和完成交易时出现卡片，可以把这两个事件设为低风险，把低风险概率改成 50%，其他事件选关闭。即使总冷却为 0，同一事件也会在 100 个客户端刻内合并。暂时无法弹卡时最多等待 80 个客户端刻，避免之后集中打断。
+| Control | Action |
+| --- | --- |
+| **R** | Request one card, bypassing the automatic chance and cooldown |
+| **Space** | Flip between the question and answer |
+| **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
+| **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
+| **Esc** | Close the card without grading it |
 
-只有游戏窗口处于前台、人物安全落地且没有其他界面占用时才会自动弹卡。受伤会关掉复习界面。可以只在客户端安装，服务器不需要安装 AnkiCraft。
+Each review opens one card. A group counts **3 distinct cards** by default, adjustable from 1 to 20. Both manual and automatic reviews count once the grade is saved. Leaving the world resets the group counter and keeps saved grades.
 
-- **私人单人世界** 默认暂停，关闭「单人复习时暂停」后世界继续运行。每完成一组，随机获得一件带名字的原版小物品，例如「记忆棒」或「知识的种子」。可关闭「复习奖励」。
-- **多人服务器和已开放局域网的世界** 仍按事件概率弹卡，无论设置如何都不暂停、不发奖励。请根据游玩场景调整概率。
-- **组进度** 默认 3 张，可设 1–20 张。每次只弹一张，手动和自动复习均可累计。只有成功保存评分的不同卡片才计入本组，跳过不计。离开世界后重置组进度，已保存的卡片学习进度保留。
+## Choose a card source
 
-## 两种卡源
+Open **Mods → AnkiCraft → Config → Reviews and events** to change the review mode. You can also edit `config/ankicraft-client.toml` with the game closed. All paths are relative to your Minecraft instance.
 
-**OFFLINE** 首次取卡自动生成 `config/ankicraft/cards.tsv`。用 UTF-8 文本替换它，每行一张卡，正面与背面之间是一个 Tab。下一次取卡会重读文件。
+### Offline cards (default)
+
+Replace the samples in `config/ankicraft/cards.tsv` with your own UTF-8 text. Use one card per line with a **Tab** between the front and back.
 
 ```tsv
 apple	苹果
-ありがとう	谢谢
+ありがとう	Thank you
 ```
 
-从 Anki 导出时选择纯文本、Tab 分隔，关闭 HTML，正面和背面放前两列。支持引号包裹的跨行字段、重复卡和 # 注释。额外列忽略。不直接解析 .apkg、图片和音频。
+AnkiCraft rereads the file on the next request and stores progress separately from Anki in `config/ankicraft/progress.json`. For an Anki deck, export plain text with tabs and HTML disabled. The mod displays text only and cannot open `.apkg` files directly.
 
-进度保存在同目录的 `progress.json`，按卡片内容识别。调整行序保留进度，修改内容视为新卡。先取到期卡，再取新卡。四档首次间隔依次为 1 分钟、1 天、3 天、7 天。此简易算法与 Anki 分开保存进度。
+### AnkiConnect
 
-**ANKI_CONNECT** 打开桌面 Anki 和 AnkiConnect，设置 `mode = "ANKI_CONNECT"`。默认直连本机 127.0.0.1 的 8765 端口，跳过代理。可用 `deck` 指定牌组，留空表示全部。需要允许本机无密钥的 AnkiConnect v6 请求。优先查找到期卡，再查新卡，显示纯文本。查询结果可能与 Anki 当日队列不同。
+**Grades are written to your Anki collection.** Try a test deck first.
 
-**在联动模式下，评分会写入真实 Anki 卡组。** 建议先用测试牌组。未确认写入时会提示，不自动重试。模组不向 Minecraft 服务器传送卡片或评分。
+1. Start desktop Anki with the AnkiConnect add-on. It must accept local API v6 requests without an API key.
+2. Choose **AnkiConnect** as the review mode. The mod connects only to `127.0.0.1` on port `8765` by default. Match the port to your add-on settings.
+3. Enter a deck name or leave it blank for all decks. Keep Anki running while reviewing.
 
-## 在 OpenIDEA 开发
+AnkiCraft searches for due cards before new ones. The order can differ from Anki’s daily queue. If a save is unconfirmed, check Anki before grading again. See [Card files and AnkiConnect](docs/cards.md) for details.
 
-用 OpenIDEA 打开包含 settings.gradle 的目录，按 Alt+Shift+F10 选择运行配置。
+## Automatic reviews and multiplayer
 
-| 配置 | Windows 终端等效命令 | 用途 |
+In **Reviews and events**, 10 of 28 events are enabled by default. Choose **Off** or assign each event a risk level. Events at the same level share one adjustable chance. The defaults are **30%** for low risk, **15%** for medium risk and **5%** for high risk. The default cooldown is **180 seconds**. For manual reviews only, set all three chances to **0%**. See [Events and settings](docs/events.md).
+
+Automatic cards require an active game window, no other screen open and a player on the ground. Taking damage closes the review screen.
+
+- **Private singleplayer** pauses during reviews by default. Completing a group awards a random named vanilla item. You can turn off pausing and rewards independently.
+- **Multiplayer and worlds open to LAN** keep running during reviews and give no rewards. Automatic cards can still appear. AnkiCraft sends no card content or grades to the Minecraft server.
+
+## Developer quick start
+
+Set `JAVA_HOME` to a JDK 21 installation. From the repository root, run the Gradle Wrapper. The development client includes Kotlin for Forge.
+
+| Task | Windows PowerShell | macOS / Linux |
 | --- | --- | --- |
-| AnkiCraft Client (1.21.1) | `.\dev.cmd runClient` | 下载资源并启动开发客户端 |
-| AnkiCraft Build | `.\dev.cmd build` | 生成 `build/libs/AnkiCraft-0.3.0-dev.jar` |
-| AnkiCraft Server | `.\dev.cmd runServer` | 启动无界面开发服务端，首次运行需自行审阅 EULA |
+| Launch the client | `.\gradlew.bat runClient` | `./gradlew runClient` |
+| Test and build | `.\gradlew.bat build` | `./gradlew build` |
 
-使用 JDK 21、Gradle 9.2.1、NeoForge 21.1.269、ModDevGradle 2.0.152、Kotlin 2.5.0 和 KotlinForForge NeoForge 5.14.0。开发运行时自动引入 KFF。安装到普通 NeoForge 实例时，需要另外安装匹配的 KotlinForForge 5.x。
+The client uses `run/` as its instance directory. Build outputs go to `build/libs/`. See the [Development guide](docs/development.md) for project setup and other tasks.
 
-本机 JDK 和语言服务器放在 `.tools/`，机器相关路径保存在 `.openidea/settings.toml`。复制项目到其他电脑时，请安装 JDK 21，设置 JAVA_HOME 并在 IDE 中重新选择语言服务器。也可以直接使用 Gradle Wrapper。
+## License
 
-`dev.cmd` 在自己的进程里读取 Windows 系统代理，支持 host:port 格式，Java 默认直连回环地址。OpenIDEA 自身使用全局 HTTP 代理，端口变化时请同步调整「设置 → 外观与行为 → 系统设置 → HTTP 代理」和 `.openidea/settings.toml` 中 Kotlin 语言服务器的 ANKICRAFT_IDE_PROXY。首次运行下载较多，断线后可重新运行同一任务。
+AnkiCraft is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for the Gradle Wrapper and separate runtime dependencies.
 
-## 开发入口
-
-- [Kotlin 模组入口](src/main/kotlin/io/github/chuan81/ankicraft/AnkiCraft.kt)
-- [模组元数据](src/main/resources/META-INF/neoforge.mods.toml)
-- [运行配置](.openidea/run.toml)
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
