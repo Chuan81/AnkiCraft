@@ -14,8 +14,10 @@ private const val KEY = "screen.ankicraft.review"
 
 class ReviewScreen(
     private val card: Card,
+    completed: Int,
+    groupSize: Int,
     private val onGrade: (Rating) -> Unit
-) : Screen(Component.translatable("$KEY.title")) {
+) : Screen(Component.translatable("$KEY.title", completed, groupSize)) {
     private var showingBack = false
     private var submitted = false
     private var spaceDown = false
@@ -30,7 +32,7 @@ class ReviewScreen(
     private val visibleLines get() = ((panelHeight - 98) / lineStep).coerceAtLeast(1)
     private val maxScroll get() = (lines.size - visibleLines).coerceAtLeast(0)
 
-    override fun isPauseScreen() = minecraft?.isSingleplayer == true
+    override fun isPauseScreen() = minecraft?.isSingleplayer == true && ReviewConfig.pauseSingleplayer.get()
 
     override fun init() {
         val text = if (showingBack) card.back else card.front

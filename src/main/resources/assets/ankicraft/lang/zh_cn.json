@@ -1,5 +1,5 @@
 {
-  "screen.ankicraft.review.title": "AnkiCraft 复习",
+  "screen.ankicraft.review.title": "AnkiCraft · 已复习 %s/%s",
   "screen.ankicraft.review.front": "正面",
   "screen.ankicraft.review.back": "背面",
   "screen.ankicraft.review.show_front": "查看正面  [空格]",
@@ -11,8 +11,7 @@
   "screen.ankicraft.review.hint": "滚轮翻阅   ·   Esc 跳过",
   "key.categories.ankicraft": "AnkiCraft",
   "key.ankicraft.review": "复习一张卡片",
-  "message.ankicraft.prompt": "AnkiCraft · 按 %s 复习一张卡片",
-  "message.ankicraft.saved": "已记录评分",
+  "message.ankicraft.saved": "已记录评分 · 本组 %s/%s",
   "message.ankicraft.empty": "暂时没有可复习的卡片",
   "message.ankicraft.save_error": "未能确认评分结果，请先检查复习记录。",
   "message.ankicraft.offline_error": "无法读取卡片或进度，请检查 config/ankicraft 文件夹。",
@@ -33,7 +32,7 @@
   "ankicraft.configuration.pauseSingleplayer": "单人复习时暂停",
   "ankicraft.configuration.pauseSingleplayer.tooltip": "复习时暂停单人世界。多人服务器不会暂停。",
   "ankicraft.configuration.rewards": "复习奖励",
-  "ankicraft.configuration.rewards.tooltip": "开启后，完成复习可获得奖励。",
+  "ankicraft.configuration.rewards.tooltip": "每完成一组获得随机纪念品，仅限未开放局域网的单人世界。",
   "ankicraft.configuration.cooldown": "冷却时间（秒）",
   "ankicraft.configuration.cooldown.tooltip": "两次自动触发复习之间至少间隔的秒数。设为 0 可取消冷却。",
   "ankicraft.configuration.risk.off": "关闭",
@@ -51,5 +50,10 @@
   "ankicraft.configuration.mediumChance": "中风险触发概率（%）",
   "ankicraft.configuration.mediumChance.tooltip": "每次发生中风险事件时触发复习的概率。设为 0 可停用本档所有事件。",
   "ankicraft.configuration.highChance": "高风险触发概率（%）",
-  "ankicraft.configuration.highChance.tooltip": "每次发生高风险事件时触发复习的概率。设为 0 可停用本档所有事件。"
+  "ankicraft.configuration.highChance.tooltip": "每次发生高风险事件时触发复习的概率。设为 0 可停用本档所有事件。",
+  "message.ankicraft.complete": "本组复习完成 · %s 张",
+  "reward.ankicraft.seeds": "知识的种子",
+  "reward.ankicraft.feather": "过目不忘的羽毛笔",
+  "reward.ankicraft.stick": "记忆棒",
+  "reward.ankicraft.paper": "实习闪卡"
 }

@@ -33,7 +33,7 @@ internal object ReviewConfig {
     val pauseSingleplayer = builder.comment("Pause while reviewing in singleplayer.")
         .define("pauseSingleplayer", true)
     val rewards = builder.comment("Enable review rewards.")
-        .define("rewards", false)
+        .define("rewards", true)
     val cooldown = builder.comment("Minimum seconds between automatic prompts.")
         .defineInRange("cooldown", 180, 0, 86400)
 

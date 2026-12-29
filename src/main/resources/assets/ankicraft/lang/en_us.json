@@ -1,5 +1,5 @@
 {
-  "screen.ankicraft.review.title": "AnkiCraft Review",
+  "screen.ankicraft.review.title": "AnkiCraft · %s/%s",
   "screen.ankicraft.review.front": "Front",
   "screen.ankicraft.review.back": "Back",
   "screen.ankicraft.review.show_front": "Show front  [Space]",
@@ -11,8 +11,7 @@
   "screen.ankicraft.review.hint": "Wheel to scroll   ·   Esc to skip",
   "key.categories.ankicraft": "AnkiCraft",
   "key.ankicraft.review": "Review a card",
-  "message.ankicraft.prompt": "AnkiCraft · Press %s to review",
-  "message.ankicraft.saved": "Review saved",
+  "message.ankicraft.saved": "Review saved · %s/%s",
   "message.ankicraft.empty": "No cards ready to review",
   "message.ankicraft.save_error": "Grade not confirmed. Check your progress before retrying.",
   "message.ankicraft.offline_error": "Cannot read cards.tsv or progress.json. Check config/ankicraft.",
@@ -33,7 +32,7 @@
   "ankicraft.configuration.pauseSingleplayer": "Pause in singleplayer",
   "ankicraft.configuration.pauseSingleplayer.tooltip": "Pause the singleplayer world during reviews. Multiplayer servers keep running.",
   "ankicraft.configuration.rewards": "Review rewards",
-  "ankicraft.configuration.rewards.tooltip": "Enable rewards for completing reviews.",
+  "ankicraft.configuration.rewards.tooltip": "Get a random keepsake per group in private singleplayer only.",
   "ankicraft.configuration.cooldown": "Cooldown (seconds)",
   "ankicraft.configuration.cooldown.tooltip": "Minimum time between automatic reviews. Set to 0 to disable the cooldown.",
   "ankicraft.configuration.risk.off": "Off",
@@ -51,5 +50,10 @@
   "ankicraft.configuration.mediumChance": "Medium risk chance (%)",
   "ankicraft.configuration.mediumChance.tooltip": "Chance of a review after each medium-risk event. Set to 0 to disable all events at this level.",
   "ankicraft.configuration.highChance": "High risk chance (%)",
-  "ankicraft.configuration.highChance.tooltip": "Chance of a review after each high-risk event. Set to 0 to disable all events at this level."
+  "ankicraft.configuration.highChance.tooltip": "Chance of a review after each high-risk event. Set to 0 to disable all events at this level.",
+  "message.ankicraft.complete": "Group complete · %s cards",
+  "reward.ankicraft.seeds": "Seeds of Knowledge",
+  "reward.ankicraft.feather": "Quill of Total Recall",
+  "reward.ankicraft.stick": "Memory Stick",
+  "reward.ankicraft.paper": "Flashcard in Training"
 }
