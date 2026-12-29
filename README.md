@@ -14,11 +14,12 @@ Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** f
 
 ## Review your first card
 
-Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R** under **Options → Controls → Key Binds → AnkiCraft**.
+Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R** and **J** under **Options → Controls → Key Binds → AnkiCraft**.
 
 | Control | Action |
 | --- | --- |
 | **R** | Request one card, bypassing the automatic chance and cooldown |
+| **J** | Pause automatic reviews for 10 real minutes. Press again to resume early. The countdown appears at the top left. **R** still works. |
 | **Space** | Flip between the question and answer |
 | **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
 | **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
