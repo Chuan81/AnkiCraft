@@ -1,5 +1,6 @@
 package io.github.chuan81.ankicraft.client
 
+import io.github.chuan81.ankicraft.AnkiCraft
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.ReviewGate
@@ -9,10 +10,12 @@ import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.loading.FMLPaths
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
@@ -23,6 +26,7 @@ import kotlin.random.Random
 internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
+    private val quietKey = KeyMapping("key.ankicraft.quiet", GLFW.GLFW_KEY_J, "key.categories.ankicraft")
     private val gate = ReviewGate()
     private var group: ReviewGroup? = null
     private var groupSource: SourceSettings? = null
@@ -35,13 +39,34 @@ internal object ReviewClient {
         container.registerConfig(ModConfig.Type.CLIENT, ReviewConfig.spec)
         container.registerExtensionPoint(IConfigScreenFactory::class.java,
             IConfigScreenFactory { _, parent -> ConfigurationScreen(container, parent) })
-        bus.addListener { event: RegisterKeyMappingsEvent -> event.register(key) }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            event.register(key)
+            event.register(quietKey)
+        }
+        bus.addListener { event: RegisterGuiLayersEvent ->
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(AnkiCraft.MOD_ID, "quiet")) { gui, _ ->
+                val seconds = gate.remainingSeconds(Util.getMillis())
+                if (seconds > 0 && !client.options.hideGui && client.screen == null && client.player != null) {
+                    val time = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+                    val label = Component.translatable("message.ankicraft.quiet_remaining", time)
+                    gui.drawString(client.font, label, 6, 6, 0xFFE5A3)
+                }
+            }
+        }
         ReviewEvents.register(
             onTrigger = { request(it) },
             onTick = {
+                val now = Util.getMillis()
+                val wasQuiet = gate.remainingSeconds(now) > 0
+                while (quietKey.consumeClick()) {
+                    if (client.player != null && client.screen == null) {
+                        message(if (gate.toggleQuiet(now)) "quiet_on" else "quiet_off")
+                    }
+                }
                 while (key.consumeClick()) request()
                 val screen = client.screen
                 if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
+                wasQuiet || gate.remainingSeconds(now) > 0
             },
             onLogout = {
                 gate.reset()

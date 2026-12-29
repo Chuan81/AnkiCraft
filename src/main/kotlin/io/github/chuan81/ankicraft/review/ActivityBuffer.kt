@@ -21,8 +21,12 @@ internal class ActivityBuffer {
         pending.add(event)
     }
 
-    fun tick(ready: Boolean, trigger: (String) -> Unit) {
+    fun tick(ready: Boolean, quiet: Boolean = false, trigger: (String) -> Unit) {
         time++
+        if (quiet) {
+            pending.clear()
+            return
+        }
         if (pending.isEmpty()) return
         val it = pending.iterator()
         while (it.hasNext()) {

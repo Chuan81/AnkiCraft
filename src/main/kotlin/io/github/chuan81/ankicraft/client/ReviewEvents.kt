@@ -28,7 +28,7 @@ object ReviewEvents {
     fun signal(event: String) { tracking?.events?.signal(event) }
     fun mined() { tracking?.events?.mined() }
 
-    fun register(onTrigger: (String) -> Unit, onTick: () -> Unit, onLogout: () -> Unit) {
+    fun register(onTrigger: (String) -> Unit, onTick: () -> Boolean, onLogout: () -> Unit) {
         NeoForge.EVENT_BUS.addListener { event: ClientPlayerNetworkEvent.Clone ->
             val old = event.oldPlayer
             val next = event.newPlayer
@@ -39,6 +39,7 @@ object ReviewEvents {
 
         NeoForge.EVENT_BUS.addListener { _: ClientTickEvent.Post ->
             val client = Minecraft.getInstance()
+            val quiet = onTick()
             val player = client.player
             if (player != null && player.isAlive && client.screen !is ReceivingLevelScreen) {
                 val state = tracking?.takeIf { it.player === player }
@@ -50,9 +51,8 @@ object ReviewEvents {
                 state.travel.tick(player, state.signal)
                 state.actions.tick(player, state.signal)
                 state.encounters.tick(player, state.signal)
-                state.events.tick(ReviewClient.ready(false), onTrigger)
+                state.events.tick(ReviewClient.ready(false), quiet, onTrigger)
             }
-            onTick()
         }
 
         NeoForge.EVENT_BUS.addListener { event: LivingEntityUseItemEvent.Finish ->
