@@ -1,5 +1,9 @@
 {
   "screen.ankicraft.review.title": "AnkiCraft · 已复习 %s/%s",
+  "screen.ankicraft.review.type": "输入你的答案（可选）",
+  "screen.ankicraft.review.enter": "显示答案  [回车]",
+  "screen.ankicraft.review.match": "匹配 · 你的答案为 %s",
+  "screen.ankicraft.review.different": "不匹配 · 你的答案为 %s",
   "screen.ankicraft.review.front": "正面",
   "screen.ankicraft.review.back": "背面",
   "screen.ankicraft.review.show_front": "查看正面  [空格]",

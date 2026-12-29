@@ -2,9 +2,11 @@ package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.Card
 import io.github.chuan81.ankicraft.review.Rating
+import io.github.chuan81.ankicraft.review.recallMatches
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.util.FormattedCharSequence
@@ -19,6 +21,8 @@ class ReviewScreen(
     private val onGrade: (Rating) -> Unit
 ) : Screen(Component.translatable("$KEY.title", completed, groupSize)) {
     private var showingBack = false
+    private var attempt = ""
+    private var enterDown = false
     private var submitted = false
     private var spaceDown = false
     private var lines = emptyList<FormattedCharSequence>()
@@ -34,16 +38,46 @@ class ReviewScreen(
 
     override fun isPauseScreen() = minecraft?.isSingleplayer == true && ReviewConfig.pauseSingleplayer.get()
 
+    override fun repositionElements() {
+        val editing = focused is EditBox
+        super.repositionElements()
+        if (editing) children().filterIsInstance<EditBox>().firstOrNull()?.let { setInitialFocus(it) }
+    }
+
     override fun init() {
         val text = if (showingBack) card.back else card.front
-        lines = font.split(Component.literal(text.replace("\r\n", "\n").replace('\r', '\n')), panelWidth - 36)
+        val content = Component.literal(text.replace("\r\n", "\n").replace('\r', '\n'))
+        if (showingBack) {
+            recallMatches(attempt, card.back)?.let { matches ->
+                val result = if (matches) "match" else "different"
+                val color = if (matches) ChatFormatting.GREEN else ChatFormatting.GOLD
+                content.append("\n\n").append(Component.translatable("$KEY.$result", attempt).withStyle(color))
+            }
+        }
+        lines = font.split(content, panelWidth - 36)
         firstLine = firstLine.coerceIn(0, maxScroll)
 
         val flipKey = if (showingBack) "show_front" else "show_back"
-        addRenderableWidget(
+        val flipButton = addRenderableWidget(
             Button.builder(Component.translatable("$KEY.$flipKey")) { flip() }
                 .bounds(width / 2 - 70, bottom - 66, 140, 20).build()
         )
+
+        if (!showingBack) {
+            val prompt = Component.translatable("$KEY.type")
+            val input = object : EditBox(font, left + 13, bottom - 41, panelWidth - 26, 18, prompt) {
+                override fun setFocused(focused: Boolean) {
+                    super.setFocused(focused)
+                    flipButton.message = Component.translatable(if (focused) "$KEY.enter" else "$KEY.show_back")
+                }
+            }
+            input.setHint(prompt)
+            input.setMaxLength(256)
+            input.value = attempt
+            input.setResponder { attempt = it }
+            addRenderableWidget(input)
+            return
+        }
 
         val gap = 4
         val size = (panelWidth - 24 - 3 * gap) / 4
@@ -55,10 +89,9 @@ class ReviewScreen(
                 Rating.EASY -> ChatFormatting.AQUA
             }
             val label = Component.translatable("$KEY.${rating.name.lowercase()}", rating.ease)
-            if (showingBack) label.withStyle(color)
+            label.withStyle(color)
             val button = Button.builder(label) { grade(rating) }
                 .bounds(left + 12 + index * (size + gap), bottom - 42, size, 20).build()
-            button.active = showingBack
             addRenderableWidget(button)
         }
     }
@@ -83,6 +116,16 @@ class ReviewScreen(
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        if (enterDown && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) return true
+        if (focused is EditBox) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                enterDown = true
+                flip()
+                return true
+            }
+            // Let the field handle spaces, numbers and cursor movement.
+            return super.keyPressed(keyCode, scanCode, modifiers)
+        }
         when (keyCode) {
             GLFW.GLFW_KEY_SPACE -> {
                 if (!spaceDown) flip()
@@ -100,6 +143,7 @@ class ReviewScreen(
     }
 
     override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) enterDown = false
         if (keyCode != GLFW.GLFW_KEY_SPACE) return super.keyReleased(keyCode, scanCode, modifiers)
         spaceDown = false
         return true

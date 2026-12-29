@@ -1,5 +1,9 @@
 {
   "screen.ankicraft.review.title": "AnkiCraft · %s/%s",
+  "screen.ankicraft.review.type": "Type your answer (optional)",
+  "screen.ankicraft.review.enter": "Show answer  [Enter]",
+  "screen.ankicraft.review.match": "Match · You wrote %s",
+  "screen.ankicraft.review.different": "Different · You wrote %s",
   "screen.ankicraft.review.front": "Front",
   "screen.ankicraft.review.back": "Back",
   "screen.ankicraft.review.show_front": "Show front  [Space]",
