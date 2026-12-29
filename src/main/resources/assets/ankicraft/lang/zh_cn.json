@@ -1,0 +1,12 @@
+{
+  "screen.ankicraft.review.title": "AnkiCraft 复习",
+  "screen.ankicraft.review.front": "正面",
+  "screen.ankicraft.review.back": "背面",
+  "screen.ankicraft.review.show_front": "查看正面  [空格]",
+  "screen.ankicraft.review.show_back": "显示答案  [空格]",
+  "screen.ankicraft.review.again": "%s 再来",
+  "screen.ankicraft.review.hard": "%s 困难",
+  "screen.ankicraft.review.good": "%s 良好",
+  "screen.ankicraft.review.easy": "%s 简单",
+  "screen.ankicraft.review.hint": "滚轮翻阅   ·   Esc 跳过"
+}
