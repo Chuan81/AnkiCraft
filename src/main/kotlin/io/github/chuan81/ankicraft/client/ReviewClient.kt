@@ -51,7 +51,7 @@ internal object ReviewClient {
         )
     }
 
-    private fun ready(manual: Boolean): Boolean {
+    internal fun ready(manual: Boolean): Boolean {
         val player = client.player ?: return false
         if (client.screen != null || client.overlay != null || !client.isWindowActive ||
             !player.isAlive || player.isSleeping || player.isSpectator) return false
