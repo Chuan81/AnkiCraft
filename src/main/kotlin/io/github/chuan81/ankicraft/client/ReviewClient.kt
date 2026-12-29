@@ -3,6 +3,7 @@ package io.github.chuan81.ankicraft.client
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.ReviewGate
+import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
@@ -23,6 +24,9 @@ internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
     private val gate = ReviewGate()
+    private var group: ReviewGroup? = null
+    private var groupSource: SourceSettings? = null
+    private var saving = false
     private val worker = Executors.newSingleThreadExecutor { task ->
         Thread(task, "AnkiCraft reviews").apply { isDaemon = true }
     }
@@ -33,9 +37,17 @@ internal object ReviewClient {
             IConfigScreenFactory { _, parent -> ConfigurationScreen(container, parent) })
         bus.addListener { event: RegisterKeyMappingsEvent -> event.register(key) }
         ReviewEvents.register(
-            onTrigger = { if (ReviewConfig.enabled(it)) request(false) },
-            onTick = { while (key.consumeClick()) request(true) },
-            onLogout = gate::reset
+            onTrigger = { request(it) },
+            onTick = {
+                while (key.consumeClick()) request()
+                val screen = client.screen
+                if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
+            },
+            onLogout = {
+                gate.reset()
+                group = null
+                groupSource = null
+            }
         )
     }
 
@@ -43,20 +55,17 @@ internal object ReviewClient {
         val player = client.player ?: return false
         if (client.screen != null || client.overlay != null || !client.isWindowActive ||
             !player.isAlive || player.isSleeping || player.isSpectator) return false
-        return manual || (player.hurtTime == 0 && !player.isOnFire && !player.isUnderWater &&
+        if (player.hurtTime > 0) return false
+        return manual || (!player.isOnFire && !player.isUnderWater &&
             player.onGround() && !player.isPassenger && !player.isFallFlying)
     }
 
-    private fun request(manual: Boolean) {
-        if (!ready(manual)) return
-        val token = gate.begin(Util.getMillis(), ReviewConfig.cooldown.get(), ReviewConfig.chance.get(),
+    private fun request(event: String? = null) {
+        val manual = event == null
+        if (saving || !ready(manual)) return
+        val chance = event?.let(ReviewConfig::chanceFor) ?: 100
+        val token = gate.begin(Util.getMillis(), ReviewConfig.cooldown.get(), chance,
             Random.nextInt(100), manual) ?: return
-        // Never take over the controls automatically in a shared world.
-        if (!manual && !client.isSingleplayer) {
-            gate.finish(token)
-            message("prompt", key.translatedKeyMessage)
-            return
-        }
         val player = client.player
         val settings = ReviewConfig.source()
         val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
@@ -79,12 +88,26 @@ internal object ReviewClient {
                     if (manual) message("empty")
                     return@show
                 }
-                client.setScreen(ReviewScreen(card) { rating ->
+                val size = ReviewConfig.groupSize.get()
+                val current = group?.takeIf { groupSource == settings && it.size == size }
+                    ?: ReviewGroup(size).also { group = it; groupSource = settings }
+                client.setScreen(ReviewScreen(card, current.completed, size) { rating ->
                     // Bind the grade to the exact source used to fetch this card.
+                    saving = true
                     worker.execute {
                         val saved = runCatching { source.grade(card, rating) }.isSuccess
-                        client.execute {
-                            if (client.player === player) message(if (saved) "saved" else "save_error")
+                        client.execute saved@{
+                            saving = false
+                            if (client.player !== player || group !== current) return@saved
+                            if (!saved) {
+                                message("save_error")
+                            } else if (current.record(card)) {
+                                group = null
+                                message("complete", size)
+                                if (client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
+                            } else {
+                                message("saved", current.completed, size)
+                            }
                         }
                     }
                 })

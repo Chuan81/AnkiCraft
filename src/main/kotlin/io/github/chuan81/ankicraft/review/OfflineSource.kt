@@ -34,7 +34,7 @@ class OfflineSource internal constructor(directory: Path, private val clock: Clo
         Files.createDirectories(directory)
         val deck = directory.resolve("cards.tsv")
         if (Files.notExists(deck)) {
-            Files.writeString(deck, "# Front\tBack\nHello\t你好\nThank you\t谢谢\n", CREATE_NEW)
+            Files.writeString(deck, "# Front\tBack\nHello\t你好\nThank you\t谢谢\nSee you\t再见\n", CREATE_NEW)
         }
         cards = readOfflineCards(deck).associateBy { it.id }
         schedules = if (Files.notExists(progress)) emptyMap() else {
