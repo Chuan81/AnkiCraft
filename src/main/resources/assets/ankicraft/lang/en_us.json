@@ -1,5 +1,8 @@
 {
   "screen.ankicraft.review.title": "AnkiCraft · %s/%s",
+  "screen.ankicraft.review.reveal": "Reveal a hint  [H]",
+  "screen.ankicraft.review.more": "%s   ·   Next hint [H]",
+  "screen.ankicraft.review.last": "%s   ·   Last hint",
   "screen.ankicraft.review.front": "Front",
   "screen.ankicraft.review.back": "Back",
   "screen.ankicraft.review.show_front": "Show front  [Space]",

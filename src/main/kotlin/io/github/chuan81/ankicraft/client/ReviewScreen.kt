@@ -2,6 +2,7 @@ package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.Card
 import io.github.chuan81.ankicraft.review.Rating
+import io.github.chuan81.ankicraft.review.answerHints
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
@@ -19,6 +20,10 @@ class ReviewScreen(
     private val onGrade: (Rating) -> Unit
 ) : Screen(Component.translatable("$KEY.title", completed, groupSize)) {
     private var showingBack = false
+    private val hints = answerHints(card.back)
+    private var revealed = 0
+    private var hintDown = false
+    private var hintButton: Button? = null
     private var submitted = false
     private var spaceDown = false
     private var lines = emptyList<FormattedCharSequence>()
@@ -45,6 +50,16 @@ class ReviewScreen(
                 .bounds(width / 2 - 70, bottom - 66, 140, 20).build()
         )
 
+        hintButton = null
+        if (!showingBack && hints.isNotEmpty()) {
+            hintButton = addRenderableWidget(
+                Button.builder(hintLabel()) { revealHint() }
+                    .bounds(left + 12, bottom - 42, panelWidth - 24, 20).build()
+            )
+            hintButton?.active = revealed < hints.size
+            return
+        }
+
         val gap = 4
         val size = (panelWidth - 24 - 3 * gap) / 4
         Rating.entries.forEachIndexed { index, rating ->
@@ -60,6 +75,22 @@ class ReviewScreen(
                 .bounds(left + 12 + index * (size + gap), bottom - 42, size, 20).build()
             button.active = showingBack
             addRenderableWidget(button)
+        }
+    }
+
+    private fun hintLabel(): Component {
+        if (revealed == 0) return Component.translatable("$KEY.reveal")
+        val clue = hints.take(revealed).joinToString(" · ")
+        val key = if (revealed < hints.size) "more" else "last"
+        return Component.translatable("$KEY.$key", clue)
+    }
+
+    private fun revealHint() {
+        if (showingBack || revealed >= hints.size) return
+        revealed++
+        hintButton?.apply {
+            message = hintLabel()
+            active = revealed < hints.size
         }
     }
 
@@ -84,6 +115,10 @@ class ReviewScreen(
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         when (keyCode) {
+            GLFW.GLFW_KEY_H -> {
+                if (!hintDown) revealHint()
+                hintDown = true
+            }
             GLFW.GLFW_KEY_SPACE -> {
                 if (!spaceDown) flip()
                 spaceDown = true
@@ -100,6 +135,10 @@ class ReviewScreen(
     }
 
     override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        if (keyCode == GLFW.GLFW_KEY_H) {
+            hintDown = false
+            return true
+        }
         if (keyCode != GLFW.GLFW_KEY_SPACE) return super.keyReleased(keyCode, scanCode, modifiers)
         spaceDown = false
         return true

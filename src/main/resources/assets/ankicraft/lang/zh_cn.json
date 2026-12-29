@@ -1,5 +1,8 @@
 {
   "screen.ankicraft.review.title": "AnkiCraft · 已复习 %s/%s",
+  "screen.ankicraft.review.reveal": "提示一个字  [H]",
+  "screen.ankicraft.review.more": "%s   ·   继续提示 [H]",
+  "screen.ankicraft.review.last": "%s   ·   提示结束",
   "screen.ankicraft.review.front": "正面",
   "screen.ankicraft.review.back": "背面",
   "screen.ankicraft.review.show_front": "查看正面  [空格]",
