@@ -2,11 +2,14 @@ package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.AnkiCraft
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
+import io.github.chuan81.ankicraft.review.DailyGoal
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.RetryDeck
 import io.github.chuan81.ankicraft.review.ReviewGate
 import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
+import io.github.chuan81.ankicraft.review.SessionStats
+import net.minecraft.ChatFormatting
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
@@ -36,6 +39,8 @@ internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
     private val quietKey = KeyMapping("key.ankicraft.quiet", GLFW.GLFW_KEY_J, "key.categories.ankicraft")
+    private val reportKey = KeyMapping("key.ankicraft.stats", GLFW.GLFW_KEY_U, "key.categories.ankicraft")
+    private var stats = SessionStats()
     private val gate = ReviewGate()
     private val retryKey = KeyMapping("key.ankicraft.retry", GLFW.GLFW_KEY_K, "key.categories.ankicraft")
     private val retries = RetryDeck()
@@ -55,6 +60,7 @@ internal object ReviewClient {
             event.register(key)
             event.register(quietKey)
             event.register(retryKey)
+            event.register(reportKey)
         }
         bus.addListener { event: RegisterGuiLayersEvent ->
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(AnkiCraft.MOD_ID, "quiet")) { gui, _ ->
@@ -82,11 +88,18 @@ internal object ReviewClient {
                 if (retrySource != null && retrySource != ReviewConfig.source()) clearRetries()
                 while (key.consumeClick()) request()
                 while (retryKey.consumeClick()) practice()
+                while (reportKey.consumeClick()) {
+                    if (!saving && !gate.busy && ready(true)) {
+                        val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
+                        client.setScreen(SessionStatsScreen(stats, DailyGoal(directory), worker))
+                    }
+                }
                 val screen = client.screen
-                if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
+                if ((screen is ReviewScreen || screen is SessionStatsScreen) && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
                 wasQuiet || gate.remainingSeconds(now) > 0
             },
             onLogout = {
+                stats = SessionStats()
                 gate.reset()
                 clearRetries()
                 group = null
@@ -147,7 +160,7 @@ internal object ReviewClient {
             val result = runCatching {
                 val source: ReviewSource = when (settings.mode) {
                     Mode.OFFLINE -> OfflineSource(directory, settings.offlineDeck, settings.reverseCards)
-                    Mode.ANKI_CONNECT -> AnkiConnectSource(settings.deck, settings.port)
+                    Mode.ANKI_CONNECT -> AnkiConnectSource(settings.deck, settings.port, settings.tag)
                 }
                 source to source.next()
             }
@@ -166,13 +179,23 @@ internal object ReviewClient {
                 val size = ReviewConfig.groupSize.get()
                 val current = group?.takeIf { groupSource == settings && it.size == size }
                     ?: ReviewGroup(size).also { group = it; groupSource = settings }
+                val session = stats
+                val openedAt = Util.getMillis()
                 client.setScreen(ReviewScreen(card, current.completed, size) { rating ->
+                    val elapsed = Util.getMillis() - openedAt
                     // Bind the grade to the exact source used to fetch this card.
                     saving = true
+                    val target = ReviewConfig.dailyGoal.get()
                     worker.execute {
                         val saved = runCatching { source.grade(card, rating) }.isSuccess
+                        // A goal file error must never cause a grade to be submitted again.
+                        val progress = if (saved && target > 0) {
+                            runCatching { DailyGoal(directory).record(target) }.getOrNull()
+                        } else null
                         client.execute saved@{
                             saving = false
+                            // Respawns can replace the player. Only logout replaces the session.
+                            if (saved && session === stats) session.record(rating, elapsed)
                             if (client.player !== player || group !== current) return@saved
                             if (!saved) {
                                 message("save_error")
@@ -183,13 +206,25 @@ internal object ReviewClient {
                                 retrySource = settings
                                 retries.record(card, rating)
                             }
-                            if (current.record(card)) {
+                            val complete = current.record(card)
+                            val status = if (complete) {
                                 group = null
-                                message("complete", size)
-                                if (client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
+                                Component.translatable("message.ankicraft.complete", size)
                             } else {
-                                message("saved", current.completed, size)
+                                Component.translatable("message.ankicraft.saved", current.completed, size)
                             }
+                            if (target > 0) {
+                                val goal = when {
+                                    progress == null -> Component.translatable("message.ankicraft.goal_error")
+                                        .withStyle(ChatFormatting.YELLOW)
+                                    progress.reachedToday -> Component.translatable("message.ankicraft.goal_reached", progress.count)
+                                        .withStyle(ChatFormatting.GREEN)
+                                    else -> Component.translatable("message.ankicraft.goal_progress", progress.count, target)
+                                }
+                                status.append(" · ").append(goal)
+                            }
+                            client.player?.displayClientMessage(status, true)
+                            if (complete && client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
                         }
                     }
                 })

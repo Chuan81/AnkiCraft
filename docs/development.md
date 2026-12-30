@@ -17,7 +17,7 @@ Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in
 
 The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
 
-Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.6.0`, the output is `AnkiCraft-0.6.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
+A local build of 0.7.0 produces `build/libs/AnkiCraft-0.7.0.jar`. Check the project version in `build.gradle` first. It determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml).
 
 ## OpenIDEA and proxies
 
@@ -38,6 +38,13 @@ The [JUnit 5 tests](../src/test/kotlin/io/github/chuan81/ankicraft/review) cover
 To run one suite, use `.\dev.cmd test --tests "*ActivityBufferTest"` or `./gradlew test --tests "*ActivityBufferTest"`. Open `build/reports/tests/test/index.html` for results.
 
 For a client smoke test, launch `runClient`, enter a world in `OFFLINE` mode and press **R**. The first read creates `run/config/ankicraft/cards.tsv` if missing. Flip with **Space**, grade with **1–4** and check `progress.json` beside the TSV. Pressing **Esc** should skip without grading. The client config is `run/config/ankicraft-client.toml`. Use a test deck for live AnkiConnect checks because grades change real cards.
+
+### Check stats, daily goals and tag filtering in 0.7.0
+
+1. Change the top-level `dailyGoal` from 10 to 2. Open two cards and submit Again after about 2 seconds and Good after about 4 seconds, respectively. After both saves succeed, press **U**. Expect one of each grade, about 6 seconds total and a 3-second average. Skips, failed saves and **K** practice should add no grades or time.
+2. Rebind **U** and open the panel with the new key. Check that singleplayer keeps running and taking damage closes the panel. Leave the world and join another one. Session stats should reset.
+3. Switch card sources and check that today’s progress persists in `run/config/ankicraft/daily-goal.json`. Further grades should not repeat the goal notification. On the next local date, the count should start fresh and reaching the goal should notify again. Set the goal to 0 and verify that grading leaves daily progress untouched with the goal disabled. Also check the upper limit of 1000.
+4. In an AnkiConnect test deck, prepare cards tagged only `N5` and others tagged only `N5::verbs`. Add an `N5` card to another deck. Set the top-level `deck` to the test deck and `tag = "N5"`. For both due and new cards, only the first set should qualify. Restore the default `tag = ""` and verify that only the deck filter remains.
 
 ### Check study modes and practice
 

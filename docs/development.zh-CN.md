@@ -17,7 +17,7 @@
 
 首次运行需要下载依赖和游戏资源，下载中断后可重跑同一任务。第一次启动服务端时，请先阅读 Minecraft EULA，再决定是否接受。
 
-构建后查看 `build/libs/`。`build.gradle` 中的项目版本决定 JAR 文件名，也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。版本为 `0.6.0` 时生成 `AnkiCraft-0.6.0.jar`，仍为 `0.4.0` 时生成 `AnkiCraft-0.4.0.jar`。
+本地构建 0.7.0 时，预期产物为 `build/libs/AnkiCraft-0.7.0.jar`。请先核对 `build.gradle` 中的项目版本，它决定 JAR 文件名和[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)中的版本。
 
 ## OpenIDEA 与代理
 
@@ -38,6 +38,13 @@
 只跑一个测试类时，可执行 `.\dev.cmd test --tests "*ActivityBufferTest"` 或 `./gradlew test --tests "*ActivityBufferTest"`。测试报告位于 `build/reports/tests/test/index.html`。
 
 手动验证时，运行 `runClient`，用 `OFFLINE` 模式进入世界后按 **R**。首次取卡时，如果 `run/config/ankicraft/cards.tsv` 不存在，模组会创建示例文件。按**空格**翻面（输入时按 **Enter**），按 **1–4** 评分，检查同目录的 `progress.json`。按 **Esc** 跳过时应当不提交评分。开发客户端的配置文件为 `run/config/ankicraft-client.toml`。联调真实 AnkiConnect 时，评分会写入实际卡片，请使用测试牌组。
+
+### 验证 0.7.0 的统计、每日目标和标签筛选
+
+1. 将顶层 `dailyGoal` 从默认的 10 改为 2。依次打开两张卡，分别等待约 2 秒和 4 秒再提交「再来」和「良好」。保存成功后按 **U**，确认两档各 1 次，总用时约 6 秒，平均约 3 秒。跳过、保存失败和 **K** 回看均不应增加计数或用时。
+2. 在按键绑定中修改 **U**，用新键打开面板。确认单人世界继续运行，受伤后面板关闭。退出世界再进入另一个世界，确认本次连接统计清零。
+3. 切换卡源，检查 `run/config/ankicraft/daily-goal.json` 中按本机日期保存的进度。当天继续评分不应重复提示达标，次日应重新计数并可再次提示。设为 0 后评分，确认目标关闭且不写入每日进度。另检查上限 1000。
+4. 在 AnkiConnect 测试牌组中分别准备只带 `N5` 和只带 `N5::verbs` 的卡片，在另一牌组也放入带 `N5` 的卡片。设置顶层 `deck` 为测试牌组、`tag = "N5"`，分别验证到期卡和新卡只匹配第一种。恢复默认值 `tag = ""` 后应只保留牌组限制。
 
 ### 验证学习模式和错题回看
 

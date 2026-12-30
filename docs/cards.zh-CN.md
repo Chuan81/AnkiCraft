@@ -2,7 +2,7 @@
 
 [中文首页](../README.zh-CN.md) · [English](cards.md) · [事件](events.zh-CN.md) · [开发](development.zh-CN.md)
 
-AnkiCraft v0.6.0（`AnkiCraft-0.6.0.jar`）默认使用 **OFFLINE** 离线模式。如果希望评分写入**真实的 Anki 收藏**，请选择 **ANKI_CONNECT**。两种模式分别保存复习进度，切换模式不会迁移进度。
+AnkiCraft v0.7.0（`AnkiCraft-0.7.0.jar`）默认使用 **OFFLINE** 离线模式。如果希望评分写入**真实的 Anki 收藏**，请选择 **ANKI_CONNECT**。两种模式分别保存复习进度，切换模式不会迁移进度。
 
 在「模组 → AnkiCraft → 配置」中选择卡源，或关闭 Minecraft 后编辑 `config/ankicraft-client.toml`。下文路径均相对于 Minecraft 实例目录，开发客户端使用 `run/`。同一实例下的各个世界共用离线文件。
 
@@ -84,8 +84,11 @@ path	"C:\new\test"
 ```toml
 mode = "ANKI_CONNECT"
 deck = "Study::English"
+tag = ""
 port = 8765
 ```
+
+如需限定标签，可设置 `tag = "学习::动词"`，也可在模组配置中填写「Anki 标签」。此功能需要 Anki 2.1.50 或更高版本。只填一个不含空格的完整标签，不包含其子标签，留空不限标签。若同时指定牌组，到期卡和新卡都必须符合两项条件。
 
 `deck` 留空时搜索全部牌组。模组会去掉牌组名首尾的空白，并转义 `*`、`_` 等搜索特殊字符。这里只填写牌组名，无需写搜索表达式。客户端通过 HTTP POST 直连 `127.0.0.1` 的指定端口（范围 1–65535，默认 8765），跳过代理且不跟随重定向。模组不会向 Minecraft 服务器发送卡片或评分。
 

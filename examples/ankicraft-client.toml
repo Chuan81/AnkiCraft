@@ -1,4 +1,4 @@
-# AnkiCraft 0.6.0
+# AnkiCraft v0.7.0
 # Copy to config/ankicraft-client.toml with the game closed.
 # Use ANKI_CONNECT only if you want to submit grades to desktop Anki.
 mode = "OFFLINE"
@@ -15,7 +15,14 @@ reverseCards = false
 
 # AnkiConnect only / 仅用于 AnkiConnect
 deck = ""
+# One exact tag without whitespace, combined with deck. Empty disables filtering by tag.
+# 单个精确标签，不含空白，与 deck 同时生效。留空不限标签，仅有子标签时不匹配。
+tag = ""
 port = 8765
+
+# Successful grades per local day (0–1000). Zero disables the goal and daily tracking.
+# 按本机日期跨卡源、跨世界累计成功评分次数。设为 0 关闭目标并停止记录每日进度。
+dailyGoal = 10
 groupSize = 3
 pauseSingleplayer = true
 rewards = true

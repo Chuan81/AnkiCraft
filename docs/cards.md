@@ -2,7 +2,7 @@
 
 [README](../README.md) · [简体中文](cards.zh-CN.md) · [Events](events.md) · [Development](development.md)
 
-AnkiCraft v0.6.0 (`AnkiCraft-0.6.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
+AnkiCraft v0.7.0 (`AnkiCraft-0.7.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
 
 Select the source under **Mods → AnkiCraft → Config**, or close Minecraft and edit `config/ankicraft-client.toml`. All paths below start at the Minecraft instance directory (`run/` for the development client). Worlds in the same instance share the offline files.
 
@@ -84,8 +84,11 @@ For example, **Good** on a new card schedules it in three days. **Hard** at the 
 ```toml
 mode = "ANKI_CONNECT"
 deck = "Study::English"
+tag = ""
 port = 8765
 ```
+
+To limit both due and new cards to one tag, set `tag = "Study::Verbs"` or use **Anki tag** in the mod settings. This requires Anki 2.1.50+ and matches the full tag, excluding child tags. Enter a single name without spaces. Leave it blank to disable filtering. If you also select a deck, both filters apply.
 
 A blank `deck` searches all decks. AnkiCraft trims the name and escapes search metacharacters such as `*` and `_`. Enter a deck name, not a search expression. The client sends HTTP POST requests directly to `127.0.0.1` on the configured port (1–65535, default 8765). It bypasses proxies and refuses redirects. AnkiCraft sends no cards or grades to the Minecraft server.
 
