@@ -36,6 +36,8 @@
   "ankicraft.configuration.deck.tooltip": "仅连接 Anki 时生效。留空使用所有牌组。",
   "ankicraft.configuration.port": "AnkiConnect 端口",
   "ankicraft.configuration.port.tooltip": "仅连接本机 127.0.0.1，默认端口为 8765。",
+  "ankicraft.configuration.reverseCards": "离线双向复习",
+  "ankicraft.configuration.reverseCards.tooltip": "交替从正面和背面提问，两个方向分别安排复习。关闭后隐藏反向卡，保留反向进度。",
   "ankicraft.configuration.groupSize": "每组卡片数",
   "ankicraft.configuration.groupSize.tooltip": "每组复习 1 至 20 张卡片，默认 3 张。",
   "ankicraft.configuration.pauseSingleplayer": "单人复习时暂停",

@@ -46,6 +46,14 @@ This creates two cards in order of first appearance. The first reads `[city] is 
 
 Use positive numbers starting at 1 without leading zeros. Nested markers and braces inside answers or hints are unsupported. Invalid patterns fall back to ordinary two-column cards.
 
+## Two-way offline cards
+
+Under **Mods → AnkiCraft → Config**, enable **Two-way offline cards** or set `reverseCards = true` in the client configuration. It defaults to off and only affects **OFFLINE**. For a row with `apple` and `苹果`, you can now be asked for either the translation or the original word. Rows with identical sides appear once.
+
+The original direction keeps its progress. The reverse card has its own ID and interval and counts separately toward a group. Turning the option off hides reverse cards and keeps their progress. Back up the same two files as usual.
+
+When both directions have cards available, each successful grade gives the other direction the next turn, even across restarts. If only one direction has cards, it continues. The selection rules below apply within each direction. For new cards, a different row takes precedence over immediately asking the same pair backwards when possible.
+
 ## Offline progress and backups
 
 AnkiCraft picks the earliest due card first. Ties follow file order. If nothing is due, it takes the first unseen card in file order. If all cards are scheduled for later, wait until one becomes due.
