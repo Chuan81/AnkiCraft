@@ -7,6 +7,7 @@ import io.github.chuan81.ankicraft.review.RetryDeck
 import io.github.chuan81.ankicraft.review.ReviewGate
 import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
+import io.github.chuan81.ankicraft.review.SessionStats
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
@@ -36,6 +37,8 @@ internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
     private val quietKey = KeyMapping("key.ankicraft.quiet", GLFW.GLFW_KEY_J, "key.categories.ankicraft")
+    private val reportKey = KeyMapping("key.ankicraft.stats", GLFW.GLFW_KEY_U, "key.categories.ankicraft")
+    private var stats = SessionStats()
     private val gate = ReviewGate()
     private val retryKey = KeyMapping("key.ankicraft.retry", GLFW.GLFW_KEY_K, "key.categories.ankicraft")
     private val retries = RetryDeck()
@@ -55,6 +58,7 @@ internal object ReviewClient {
             event.register(key)
             event.register(quietKey)
             event.register(retryKey)
+            event.register(reportKey)
         }
         bus.addListener { event: RegisterGuiLayersEvent ->
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(AnkiCraft.MOD_ID, "quiet")) { gui, _ ->
@@ -82,11 +86,15 @@ internal object ReviewClient {
                 if (retrySource != null && retrySource != ReviewConfig.source()) clearRetries()
                 while (key.consumeClick()) request()
                 while (retryKey.consumeClick()) practice()
+                while (reportKey.consumeClick()) {
+                    if (!saving && !gate.busy && ready(true)) client.setScreen(SessionStatsScreen(stats))
+                }
                 val screen = client.screen
-                if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
+                if ((screen is ReviewScreen || screen is SessionStatsScreen) && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
                 wasQuiet || gate.remainingSeconds(now) > 0
             },
             onLogout = {
+                stats = SessionStats()
                 gate.reset()
                 clearRetries()
                 group = null
@@ -166,13 +174,18 @@ internal object ReviewClient {
                 val size = ReviewConfig.groupSize.get()
                 val current = group?.takeIf { groupSource == settings && it.size == size }
                     ?: ReviewGroup(size).also { group = it; groupSource = settings }
+                val session = stats
+                val openedAt = Util.getMillis()
                 client.setScreen(ReviewScreen(card, current.completed, size) { rating ->
+                    val elapsed = Util.getMillis() - openedAt
                     // Bind the grade to the exact source used to fetch this card.
                     saving = true
                     worker.execute {
                         val saved = runCatching { source.grade(card, rating) }.isSuccess
                         client.execute saved@{
                             saving = false
+                            // Respawns can replace the player. Only logout replaces the session.
+                            if (saved && session === stats) session.record(rating, elapsed)
                             if (client.player !== player || group !== current) return@saved
                             if (!saved) {
                                 message("save_error")
