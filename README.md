@@ -4,14 +4,12 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-**0.5.0 is unreleased.** To try the offline features below, [build locally](docs/development.md) from source that includes them. The published v0.4.0 release supports the original review controls, events and AnkiConnect.
+[Download v0.5.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.5.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
 
-[Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
-
-## Install a local build
+## Install v0.5.0
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put the AnkiCraft JAR from `build/libs/` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. Put `AnkiCraft-0.5.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card

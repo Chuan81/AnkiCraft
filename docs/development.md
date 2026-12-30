@@ -17,7 +17,7 @@ Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in
 
 The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
 
-**0.5.0 is an unreleased local build.** Use a checkout containing the offline deck, reverse and cloze changes together. Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.5.0`, the output is `AnkiCraft-0.5.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
+Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.5.0`, the output is `AnkiCraft-0.5.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
 
 ## OpenIDEA and proxies
 

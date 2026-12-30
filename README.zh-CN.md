@@ -4,14 +4,12 @@
 
 在 **Minecraft Java 版 1.21.1** 里复习闪卡。按 **R** 主动复习一张，也可以让睡醒等游戏事件触发复习。默认使用离线示例卡片，也可连接本机的 Anki。
 
-**0.5.0 尚未发布。** 要试用下文的离线新功能，请使用包含这些功能的源码[在本地构建](docs/development.zh-CN.md)。已发布的 v0.4.0 支持原有的复习操作、事件和 AnkiConnect。
+[下载 v0.5.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.5.0) · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
 
-[构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
-
-## 安装本地构建
+## 安装 v0.5.0
 
 1. 准备 Minecraft 1.21.1 实例，使用 Java 21 和 **NeoForge 21.1 系列的 21.1.269 或更高版本**。
-2. 将 `build/libs/` 中生成的 AnkiCraft JAR 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
+2. 将 `AnkiCraft-0.5.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
 3. 启动 NeoForge，在「模组」列表中确认已加载 **AnkiCraft**。只需在客户端安装，服务器无需安装。
 
 ## 第一次复习

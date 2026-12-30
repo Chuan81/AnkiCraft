@@ -1,7 +1,7 @@
 # Reviews and events
 [Home](../README.md) · [简体中文](events.zh-CN.md) · [Cards](cards.md) · [Development](development.md)
 
-**AnkiCraft 0.5.0 is an unreleased local build.** It watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R and J under Options → Controls → Key Binds → AnkiCraft.
+AnkiCraft v0.5.0 watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R and J under Options → Controls → Key Binds → AnkiCraft.
 
 ## Where to configure
 

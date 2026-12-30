@@ -17,7 +17,7 @@
 
 首次运行需要下载依赖和游戏资源，下载中断后可重跑同一任务。第一次启动服务端时，请先阅读 Minecraft EULA，再决定是否接受。
 
-**0.5.0 尚未发布，需在本地构建。** 请使用同时包含离线多牌组、双向卡和填空卡改动的源码。构建后查看 `build/libs/`。`build.gradle` 中的项目版本决定 JAR 文件名，也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。版本为 `0.5.0` 时生成 `AnkiCraft-0.5.0.jar`，仍为 `0.4.0` 时生成 `AnkiCraft-0.4.0.jar`。
+构建后查看 `build/libs/`。`build.gradle` 中的项目版本决定 JAR 文件名，也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。版本为 `0.5.0` 时生成 `AnkiCraft-0.5.0.jar`，仍为 `0.4.0` 时生成 `AnkiCraft-0.4.0.jar`。
 
 ## OpenIDEA 与代理
 

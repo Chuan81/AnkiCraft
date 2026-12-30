@@ -1,4 +1,4 @@
-# AnkiCraft 0.5.0 (unreleased local build) / 未发布的本地构建
+# AnkiCraft 0.5.0
 # Copy to config/ankicraft-client.toml with the game closed.
 # Use ANKI_CONNECT only if you want to submit grades to desktop Anki.
 mode = "OFFLINE"
