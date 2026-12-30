@@ -30,9 +30,21 @@ path	"C:\new\test"
 ```
 
 - The parser accepts an initial UTF-8 BOM. It skips blank lines and lines whose first non-whitespace character is `#` outside quoted fields. Quote a front that starts with `#`. A plain header such as `Front` and `Back` becomes a card.
-- Both sides must contain non-whitespace text. Incomplete rows are skipped. Extra columns are ignored. Leading and trailing spaces in card text are preserved.
+- For ordinary cards, both sides must contain non-whitespace text. Incomplete rows are skipped. Extra columns are ignored. Leading and trailing spaces in card text are preserved.
 - **Unquoted fields** decode `\n` as a newline, `\t` as a Tab and `\\` as one backslash. Other escapes such as `\q` stay unchanged.
 - **Quoted fields** start with `"` at the very beginning of the field. Use actual Tabs and line breaks inside the quotes, and `""` for one double quote. Backslashes stay literal, which is useful for paths. An unclosed quote prevents the whole file from loading.
+
+### Fill in the blanks
+
+In offline mode, put `{{c1::answer}}` or `{{c1::answer::hint}}` in the first column. The second column is an optional note shown after the complete sentence. Save the TSV and press **R**.
+
+```tsv
+{{c1::Paris::city}} is in {{c2::France}}. Visit {{c1::Paris}}!	Europe
+```
+
+This creates two cards in order of first appearance. The first reads `[city] is in France. Visit [...]!` and the second reads `Paris is in [...]. Visit Paris!`. Press **Space** to reveal all answers. Repeated numbers hide together. Each distinct number has its own schedule. The first group keeps the original row ID. Editing the row's text or note changes all its IDs.
+
+Use positive numbers starting at 1 without leading zeros. Nested markers and braces inside answers or hints are unsupported. Invalid patterns fall back to ordinary two-column cards.
 
 ## Offline progress and backups
 

@@ -31,7 +31,7 @@
   "ankicraft.configuration.mode": "Review mode",
   "ankicraft.configuration.mode.offline": "Offline cards",
   "ankicraft.configuration.mode.anki_connect": "AnkiConnect",
-  "ankicraft.configuration.mode.tooltip": "Offline mode reads config/ankicraft/cards.tsv. AnkiConnect saves grades in your local Anki collection.",
+  "ankicraft.configuration.mode.tooltip": "Offline reads config/ankicraft/cards.tsv. Write {{c1::answer::hint}} in the first column to make a fill-in card. AnkiConnect saves grades in your local Anki collection.",
   "ankicraft.configuration.deck": "Anki deck",
   "ankicraft.configuration.deck.tooltip": "Applies to AnkiConnect only. Leave blank to include all decks.",
   "ankicraft.configuration.port": "AnkiConnect port",
