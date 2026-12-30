@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-**Local build v0.6.0 (unreleased)** · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
+[Download v0.6.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.6.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
 
 ## Install v0.6.0
 

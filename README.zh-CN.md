@@ -4,7 +4,7 @@
 
 在 **Minecraft Java 版 1.21.1** 里复习闪卡。按 **R** 主动复习一张，也可以让睡醒等游戏事件触发复习。默认使用离线示例卡片，也可连接本机的 Anki。
 
-**v0.6.0 本地构建（尚未发布）** · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
+[下载 v0.6.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.6.0) · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
 
 ## 安装 v0.6.0
 
