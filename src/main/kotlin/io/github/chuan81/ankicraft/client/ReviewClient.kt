@@ -23,6 +23,8 @@ import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.loading.FMLPaths
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
+import net.neoforged.neoforge.client.event.RenderGuiEvent
+import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import org.lwjgl.glfw.GLFW
@@ -59,6 +61,7 @@ internal object ReviewClient {
                 }
             }
         }
+        NeoForge.EVENT_BUS.addListener(::renderInvite)
         ReviewEvents.register(
             onTrigger = { request(it) },
             onTick = {
@@ -66,7 +69,9 @@ internal object ReviewClient {
                 val wasQuiet = gate.remainingSeconds(now) > 0
                 while (quietKey.consumeClick()) {
                     if (client.player != null && client.screen == null) {
-                        message(if (gate.toggleQuiet(now)) "quiet_on" else "quiet_off")
+                        val minutes = ReviewConfig.quietMinutes.get()
+                        if (gate.toggleQuiet(now, minutes)) message("quiet_on", minutes)
+                        else message("quiet_off")
                     }
                 }
                 while (key.consumeClick()) request()
@@ -91,13 +96,31 @@ internal object ReviewClient {
             player.onGround() && !player.isPassenger && !player.isFallFlying)
     }
 
+    private fun renderInvite(event: RenderGuiEvent.Post) {
+        val remaining = gate.secondsLeft(Util.getMillis())
+        if (remaining == 0L || client.options.hideGui || !ready(false) || key.isUnbound) return
+        val text = Component.translatable("message.ankicraft.invite", key.translatedKeyMessage, remaining)
+        val gui = event.guiGraphics
+        val x = gui.guiWidth() / 2
+        val y = gui.guiHeight() / 2 + 24
+        val half = client.font.width(text) / 2 + 6
+        gui.fill(x - half, y - 4, x + half, y + 12, 0xC0101722.toInt())
+        gui.drawCenteredString(client.font, text, x, y, 0x79E4BF)
+    }
+
     private fun request(event: String? = null) {
         val manual = event == null
         if (saving || !ready(manual)) return
         val player = client.player ?: return
         val chance = event?.let(ReviewConfig::chanceFor) ?: 100
-        val token = gate.begin(Util.getMillis(), ReviewConfig.cooldown.get(), chance,
-            Random.nextInt(100), manual) ?: return
+        val now = Util.getMillis()
+        val cooldown = ReviewConfig.cooldown.get()
+        val roll = Random.nextInt(100)
+        if (!manual && ReviewConfig.inviteOnly.get()) {
+            if (!key.isUnbound && !client.options.hideGui) gate.invite(now, cooldown, chance, roll)
+            return
+        }
+        val token = gate.begin(now, cooldown, chance, roll, manual) ?: return
         val settings = ReviewConfig.source()
         val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
         worker.execute {

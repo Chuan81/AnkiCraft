@@ -42,6 +42,48 @@ class ReviewGateTest {
     }
 
     @Test
+    fun quietCancelsCurrentInvitationAndSuppressesNewOnesUntilExpiry() {
+        gate.invite(0, 0, 100, 0)
+        assertEquals(6L, gate.secondsLeft(0))
+        gate.toggleQuiet(1, 2)
+        assertEquals(120, gate.remainingSeconds(1))
+        assertEquals(0L, gate.secondsLeft(1))
+        gate.invite(120000, 0, 100, 0)
+        assertEquals(0L, gate.secondsLeft(120000))
+        gate.invite(120001, 0, 100, 0)
+        assertEquals(6L, gate.secondsLeft(120001))
+    }
+
+    @Test
+    fun acceptingUsesOriginalCooldownAndOnlyStartsOneRead() {
+        gate.invite(100, 10, 100, 99)
+        assertEquals(6L, gate.secondsLeft(100))
+        val token = gate.begin(5100, 10, 0, 99, true)!!
+        assertEquals(0L, gate.secondsLeft(5100))
+        assertNull(gate.begin(5200, 10, 100, 0, true))
+        gate.invite(5300, 0, 100, 0)
+        assertEquals(0L, gate.secondsLeft(5300))
+        assertTrue(gate.finish(token))
+        assertNull(gate.begin(10099, 10, 100, 0, false))
+        assertNotNull(gate.begin(10100, 10, 100, 0, false))
+    }
+
+    @Test
+    fun ignoredInviteExpiresWithoutExtendingOrBlockingFutureRequests() {
+        gate.invite(0, 0, 30, 30)
+        assertEquals(0L, gate.secondsLeft(0))
+        gate.invite(0, 0, 30, 29)
+        gate.invite(5999, 0, 100, 0)
+        assertEquals(1L, gate.secondsLeft(5999))
+        assertEquals(0L, gate.secondsLeft(6000))
+        gate.invite(6000, 0, 100, 0)
+        assertEquals(6L, gate.secondsLeft(6000))
+        gate.reset()
+        assertEquals(0L, gate.secondsLeft(6001))
+        assertNotNull(gate.begin(6001, 60, 100, 0, false))
+    }
+
+    @Test
     fun probabilityAndCooldownBoundaries() {
         assertNull(gate.begin(0, 60, 0, 0, false))
         assertNull(gate.begin(0, 60, 20, 20, false))

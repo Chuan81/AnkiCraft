@@ -4,22 +4,24 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-[Download v0.3.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.3.0) · [Card sources](docs/cards.md) · [28 events](docs/events.md) · [Development](docs/development.md)
+**Local build v0.4.0** · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
 
-## Install v0.3.0
+## Install v0.4.0
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put `AnkiCraft-0.3.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. Put `AnkiCraft-0.4.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card
+
+For fewer interruptions, enable `inviteOnly` in the mod settings. Events show a six-second reminder and only **R** fetches a card. In Survival, try `alertRadius = 12` to delay automatic prompts near visible enemies. Both options are off by default.
 
 Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R** and **J** under **Options → Controls → Key Binds → AnkiCraft**.
 
 | Control | Action |
 | --- | --- |
 | **R** | Request one card, bypassing the automatic chance and cooldown |
-| **J** | Pause automatic reviews for 10 real minutes. Press again to resume early. The countdown appears at the top left. **R** still works. |
+| **J** | Pause automatic reviews for 10 real minutes by default (set `quietMinutes` to adjust). Press again to resume early. The countdown appears at the top left. **R** still works. |
 | **Space** | Flip between the question and answer |
 | **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
 | **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
