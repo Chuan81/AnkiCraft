@@ -1,6 +1,17 @@
+# AnkiCraft 0.5.0 (unreleased local build) / 未发布的本地构建
 # Copy to config/ankicraft-client.toml with the game closed.
 # Use ANKI_CONNECT only if you want to submit grades to desktop Anki.
 mode = "OFFLINE"
+# OFFLINE only / 仅离线模式。Empty keeps the original files / 留空沿用原文件。
+# 1–32 Unicode letters, digits, combining marks, _ or - (NFC, lowercase).
+# 1–32 个 Unicode 字母、数字、组合标记、下划线或连字符，NFC 规范化并统一为小写。
+# Example / 示例：offlineDeck = "日语-A1" -> config/ankicraft/decks/日语-a1/
+offlineDeck = ""
+# Separate schedules for each direction / 正反向独立排期。
+# Cloze cards never reverse / 填空卡不反转。TSV: {{c1::Paris::city}}
+reverseCards = false
+
+# AnkiConnect only / 仅用于 AnkiConnect
 deck = ""
 port = 8765
 groupSize = 3

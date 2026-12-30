@@ -1,7 +1,7 @@
 # 复习与事件
 [首页](../README.zh-CN.md) · [English](events.md) · [卡片](cards.zh-CN.md) · [开发](development.zh-CN.md)
 
-AnkiCraft v0.4.0（`AnkiCraft-0.4.0.jar`）只观察本地玩家。**28 个事件中默认开启 10 个。** 每次复习显示一张卡。按 **R** 手动取卡，**空格**翻面，**1–4** 评分，**Esc** 跳过。可在「选项 → 控制 → 按键绑定 → AnkiCraft」改键。
+**AnkiCraft 0.5.0 尚未发布，需在本地构建。** 模组只观察本地玩家。**28 个事件中默认开启 10 个。** 每次复习显示一张卡。按 **R** 手动取卡，**空格**翻面，**1–4** 评分，**Esc** 跳过。可在「选项 → 控制 → 按键绑定 → AnkiCraft」改键。
 
 ## 在哪里设置
 
@@ -11,7 +11,9 @@ AnkiCraft v0.4.0（`AnkiCraft-0.4.0.jar`）只观察本地玩家。**28 个事�
 
 | 键 | 默认值 | 取值和作用 |
 |---|---|---|
-| `mode` | `"OFFLINE"` | `"OFFLINE"` 读取 `config/ankicraft/cards.tsv`。`"ANKI_CONNECT"` 连接桌面 Anki，**评分会写入真实牌组**。 |
+| `mode` | `"OFFLINE"` | `"OFFLINE"` 读取所选本地牌组的 TSV。`"ANKI_CONNECT"` 连接桌面 Anki，**评分会写入真实牌组**。 |
+| `offlineDeck` | `""` | 仅离线模式。留空沿用 `config/ankicraft/cards.tsv` 和原进度。 |
+| `reverseCards` | `false` | 仅离线模式。设为 `true` 时，为正反面不同的普通卡增加反向卡。填空卡始终不反转。 |
 | `deck` | `""` | AnkiConnect 牌组名，留空选择全部牌组。 |
 | `port` | `8765` | AnkiConnect 端口，范围 1–65535，仅连接 `127.0.0.1`。 |
 | `groupSize` | `3` | 每组需评分的不同卡片数，范围 1–20。 |
@@ -24,6 +26,12 @@ AnkiCraft v0.4.0（`AnkiCraft-0.4.0.jar`）只观察本地玩家。**28 个事�
 | `lowChance` | `30` | 所有 `LOW` 事件共用的概率，范围 0–100%。 |
 | `mediumChance` | `15` | 所有 `MEDIUM` 事件共用的概率，范围 0–100%。 |
 | `highChance` | `5` | 所有 `HIGH` 事件共用的概率，范围 0–100%。 |
+
+### 0.5.0 离线设置
+
+牌组名支持多种语言，长度为 1–32 个字符，可用 Unicode 字母、数字、组合标记、下划线（`_`）和连字符（`-`）。名称按 NFC 规范化，大小写统一为小写。例如，设置 `offlineDeck = "日语-A1"` 后，`cards.tsv` 和 `progress.json` 分别保存在 `config/ankicraft/decks/日语-a1/` 下。路径和 Windows 保留设备名无效。名称无效时不会回退到原牌组。
+
+正反向卡独立安排复习，在组内分别计数。关闭 `reverseCards` 后仍保留反向进度。填空卡在第一列使用 `{{c1::答案}}` 或 `{{c1::答案::提示}}`，不同编号独立安排复习，相同编号一起隐藏。两项离线设置均不影响 AnkiConnect。
 
 ## 全部 28 个事件
 

@@ -17,7 +17,7 @@ Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in
 
 The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
 
-For **v0.4.0**, the release file is `AnkiCraft-0.4.0.jar`. Check `build/libs/` for local output. The filename follows the project version in `build.gradle`, so a checkout with `0.4.0-dev` produces `AnkiCraft-0.4.0-dev.jar`. The same version is expanded into [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml) during resource processing.
+**0.5.0 is an unreleased local build.** Use a checkout containing the offline deck, reverse and cloze changes together. Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.5.0`, the output is `AnkiCraft-0.5.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
 
 ## OpenIDEA and proxies
 
@@ -38,6 +38,12 @@ The [JUnit 5 tests](../src/test/kotlin/io/github/chuan81/ankicraft/review) cover
 To run one suite, use `.\dev.cmd test --tests "*ActivityBufferTest"` or `./gradlew test --tests "*ActivityBufferTest"`. Open `build/reports/tests/test/index.html` for results.
 
 For a client smoke test, launch `runClient`, enter a world in `OFFLINE` mode and press **R**. The first read creates `run/config/ankicraft/cards.tsv` if missing. Flip with **Space**, grade with **1–4** and check `progress.json` beside the TSV. Pressing **Esc** should skip without grading. The client config is `run/config/ankicraft-client.toml`. Use a test deck for live AnkiConnect checks because grades change real cards.
+
+### Check the 0.5.0 offline features
+
+1. Start with the [example settings](../examples/ankicraft-client.toml). Confirm that `offlineDeck = ""` and `reverseCards = false` preserve the original files and forward progress.
+2. Set `offlineDeck = "法语-CAFÉ"` and press **R**. Check `run/config/ankicraft/decks/法语-café/` for `cards.tsv` and, after grading, `progress.json`. Retry with a decomposed accent (`e` + U+0301). NFC normalization and lowercase conversion should select the same deck. Test 1 and 32 characters using Unicode letters, digits, combining marks, `_` and `-`. Reject 33 characters and path separators without writing to the original deck.
+3. In a fresh deck, enable `reverseCards` and try a two-column translation plus a row containing only `{{c1::Paris::city}} is in {{c2::France}}.`. Expect two independently scheduled directions for the translation and two cloze cards with **no reverse copies**. Disable the switch and verify that both cloze groups remain available when due. Re-enable it to check that reverse progress survives.
 
 ## How a review reaches the screen
 

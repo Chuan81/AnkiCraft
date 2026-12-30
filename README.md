@@ -4,12 +4,14 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-[Download v0.4.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.4.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
+**0.5.0 is unreleased.** To try the offline features below, [build locally](docs/development.md) from source that includes them. The published v0.4.0 release supports the original review controls, events and AnkiConnect.
 
-## Install v0.4.0
+[Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
+
+## Install a local build
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put `AnkiCraft-0.4.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. Put the AnkiCraft JAR from `build/libs/` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card
@@ -43,6 +45,18 @@ apple	苹果
 ```
 
 AnkiCraft rereads the file on the next request and stores progress separately from Anki in `config/ankicraft/progress.json`. For an Anki deck, export plain text with tabs and HTML disabled. The mod displays text only and cannot open `.apkg` files directly.
+
+### Offline decks, two-way cards and cloze (0.5.0)
+
+In the [client TOML](examples/ankicraft-client.toml), leave `offlineDeck = ""` to keep using the original files. Set `offlineDeck = "日语-A1"` and press **R** to create `config/ankicraft/decks/日语-a1/cards.tsv` with its own `progress.json` alongside it. Names accept 1–32 Unicode letters, digits, combining marks, underscores or hyphens. AnkiCraft normalizes names to NFC and lowercase.
+
+Set `reverseCards = true` to practice ordinary cards in both directions with separate schedules. The default is `false`. **Cloze cards never reverse.** Put the following in the first TSV column. The second column can hold an optional note.
+
+```tsv
+{{c1::Paris::city}} is in {{c2::France}}.
+```
+
+This makes two cards, one per number. Reuse a number to hide several answers together. Press **Space** to reveal the full sentence. Both settings apply only to `OFFLINE`.
 
 ### AnkiConnect
 

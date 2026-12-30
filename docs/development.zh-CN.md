@@ -17,7 +17,7 @@
 
 首次运行需要下载依赖和游戏资源，下载中断后可重跑同一任务。第一次启动服务端时，请先阅读 Minecraft EULA，再决定是否接受。
 
-**v0.4.0** 的发行文件为 `AnkiCraft-0.4.0.jar`。本地构建产物位于 `build/libs/`，文件名取决于 `build.gradle` 中的项目版本。例如版本为 `0.4.0-dev` 时，生成 `AnkiCraft-0.4.0-dev.jar`。处理资源时，同一版本号也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。
+**0.5.0 尚未发布，需在本地构建。** 请使用同时包含离线多牌组、双向卡和填空卡改动的源码。构建后查看 `build/libs/`。`build.gradle` 中的项目版本决定 JAR 文件名，也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。版本为 `0.5.0` 时生成 `AnkiCraft-0.5.0.jar`，仍为 `0.4.0` 时生成 `AnkiCraft-0.4.0.jar`。
 
 ## OpenIDEA 与代理
 
@@ -38,6 +38,12 @@
 只跑一个测试类时，可执行 `.\dev.cmd test --tests "*ActivityBufferTest"` 或 `./gradlew test --tests "*ActivityBufferTest"`。测试报告位于 `build/reports/tests/test/index.html`。
 
 手动验证时，运行 `runClient`，用 `OFFLINE` 模式进入世界后按 **R**。首次取卡时，如果 `run/config/ankicraft/cards.tsv` 不存在，模组会创建示例文件。按**空格**翻面，按 **1–4** 评分，检查同目录的 `progress.json`。按 **Esc** 跳过时应当不提交评分。开发客户端的配置文件为 `run/config/ankicraft-client.toml`。联调真实 AnkiConnect 时，评分会写入实际卡片，请使用测试牌组。
+
+### 验证 0.5.0 离线功能
+
+1. 使用[示例配置](../examples/ankicraft-client.toml)，确认 `offlineDeck = ""` 和 `reverseCards = false` 沿用原文件和正向复习进度。
+2. 设置 `offlineDeck = "法语-CAFÉ"` 后按 **R**，检查 `run/config/ankicraft/decks/法语-café/` 下的 `cards.tsv`，评分后检查同目录的 `progress.json`。将末尾的重音字母改为分解形式（`e` 加 U+0301），经 NFC 规范化并统一为小写后应选中同一牌组。用 Unicode 字母、数字、组合标记、`_` 和 `-` 测试 1 个和 32 个字符的边界。长度为 33 个字符或含路径分隔符时应拒绝加载，原牌组不应被写入。
+3. 在新牌组中开启 `reverseCards`，写入一行双列翻译卡，再单独写一行 `{{c1::巴黎::城市}}位于{{c2::法国}}。`。翻译卡应有两个独立排期的方向，填空卡应有两张，**均不生成反向卡**。关闭开关，确认两组填空到期后仍能复习。重新开启，检查反向进度是否保留。
 
 ## 从事件到复习界面
 

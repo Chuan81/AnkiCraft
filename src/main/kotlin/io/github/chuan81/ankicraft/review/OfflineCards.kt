@@ -95,7 +95,7 @@ internal fun readOfflineCards(path: Path): List<Card> = buildList {
                 for (group in groups) {
                     // Keep the prior row's progress on its first deletion.
                     val cardId = if (group == groups.first()) id else "$id-c$group"
-                    add(Card(cardId, renderCloze(front, group), answer))
+                    add(Card(cardId, renderCloze(front, group), answer, isCloze = true))
                 }
             }
         }
