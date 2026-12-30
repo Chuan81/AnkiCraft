@@ -1,5 +1,6 @@
 package io.github.chuan81.ankicraft.client
 
+import io.github.chuan81.ankicraft.AnkiCraft
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.ReviewGate
@@ -8,12 +9,22 @@ import io.github.chuan81.ankicraft.review.ReviewSource
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
+import net.minecraft.world.entity.Mob
+import net.minecraft.world.entity.NeutralMob
+import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.entity.monster.Enemy
+import net.minecraft.world.entity.monster.piglin.Piglin
+import net.minecraft.resources.ResourceLocation
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.loading.FMLPaths
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
+import net.neoforged.neoforge.client.event.RenderGuiEvent
+import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import org.lwjgl.glfw.GLFW
@@ -23,6 +34,7 @@ import kotlin.random.Random
 internal object ReviewClient {
     private val client get() = Minecraft.getInstance()
     private val key = KeyMapping("key.ankicraft.review", GLFW.GLFW_KEY_R, "key.categories.ankicraft")
+    private val quietKey = KeyMapping("key.ankicraft.quiet", GLFW.GLFW_KEY_J, "key.categories.ankicraft")
     private val gate = ReviewGate()
     private var group: ReviewGroup? = null
     private var groupSource: SourceSettings? = null
@@ -35,13 +47,37 @@ internal object ReviewClient {
         container.registerConfig(ModConfig.Type.CLIENT, ReviewConfig.spec)
         container.registerExtensionPoint(IConfigScreenFactory::class.java,
             IConfigScreenFactory { _, parent -> ConfigurationScreen(container, parent) })
-        bus.addListener { event: RegisterKeyMappingsEvent -> event.register(key) }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            event.register(key)
+            event.register(quietKey)
+        }
+        bus.addListener { event: RegisterGuiLayersEvent ->
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(AnkiCraft.MOD_ID, "quiet")) { gui, _ ->
+                val seconds = gate.remainingSeconds(Util.getMillis())
+                if (seconds > 0 && !client.options.hideGui && client.screen == null && client.player != null) {
+                    val time = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+                    val label = Component.translatable("message.ankicraft.quiet_remaining", time)
+                    gui.drawString(client.font, label, 6, 6, 0xFFE5A3)
+                }
+            }
+        }
+        NeoForge.EVENT_BUS.addListener(::renderInvite)
         ReviewEvents.register(
             onTrigger = { request(it) },
             onTick = {
+                val now = Util.getMillis()
+                val wasQuiet = gate.remainingSeconds(now) > 0
+                while (quietKey.consumeClick()) {
+                    if (client.player != null && client.screen == null) {
+                        val minutes = ReviewConfig.quietMinutes.get()
+                        if (gate.toggleQuiet(now, minutes)) message("quiet_on", minutes)
+                        else message("quiet_off")
+                    }
+                }
                 while (key.consumeClick()) request()
                 val screen = client.screen
                 if (screen is ReviewScreen && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
+                wasQuiet || gate.remainingSeconds(now) > 0
             },
             onLogout = {
                 gate.reset()
@@ -60,13 +96,31 @@ internal object ReviewClient {
             player.onGround() && !player.isPassenger && !player.isFallFlying)
     }
 
+    private fun renderInvite(event: RenderGuiEvent.Post) {
+        val remaining = gate.secondsLeft(Util.getMillis())
+        if (remaining == 0L || client.options.hideGui || !ready(false) || key.isUnbound) return
+        val text = Component.translatable("message.ankicraft.invite", key.translatedKeyMessage, remaining)
+        val gui = event.guiGraphics
+        val x = gui.guiWidth() / 2
+        val y = gui.guiHeight() / 2 + 24
+        val half = client.font.width(text) / 2 + 6
+        gui.fill(x - half, y - 4, x + half, y + 12, 0xC0101722.toInt())
+        gui.drawCenteredString(client.font, text, x, y, 0x79E4BF)
+    }
+
     private fun request(event: String? = null) {
         val manual = event == null
         if (saving || !ready(manual)) return
+        val player = client.player ?: return
         val chance = event?.let(ReviewConfig::chanceFor) ?: 100
-        val token = gate.begin(Util.getMillis(), ReviewConfig.cooldown.get(), chance,
-            Random.nextInt(100), manual) ?: return
-        val player = client.player
+        val now = Util.getMillis()
+        val cooldown = ReviewConfig.cooldown.get()
+        val roll = Random.nextInt(100)
+        if (!manual && ReviewConfig.inviteOnly.get()) {
+            if (!key.isUnbound && !client.options.hideGui) gate.invite(now, cooldown, chance, roll)
+            return
+        }
+        val token = gate.begin(now, cooldown, chance, roll, manual) ?: return
         val settings = ReviewConfig.source()
         val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
         worker.execute {
@@ -79,7 +133,8 @@ internal object ReviewClient {
             }
             client.execute show@{
                 if (!gate.finish(token) || player !== client.player || !ready(manual) ||
-                    settings != ReviewConfig.source()) return@show
+                    settings != ReviewConfig.source() ||
+                    (!manual && player.hasThreat(ReviewConfig.alertRadius.get()))) return@show
                 val (source, card) = result.getOrNull() ?: run {
                     message(if (settings.mode == Mode.OFFLINE) "offline_error" else "anki_error")
                     return@show
@@ -117,5 +172,17 @@ internal object ReviewClient {
 
     private fun message(name: String, vararg args: Any) {
         client.player?.displayClientMessage(Component.translatable("message.ankicraft.$name", *args), true)
+    }
+}
+
+internal fun LocalPlayer.hasThreat(radius: Int): Boolean {
+    if (radius == 0 || isCreative) return false
+    val range = radius.toDouble()
+    return level().getEntitiesOfClass(Mob::class.java, boundingBox.inflate(range)).any { mob ->
+        mob is Enemy && mob.isAlive && !mob.isNoAi && !isAlliedTo(mob) &&
+            distanceToSqr(mob) <= range * range &&
+            // Server AI targets aren't reliably available on the client.
+            (mob !is NeutralMob && mob !is Piglin || mob.isAggressive || mob is EnderMan && mob.isCreepy) &&
+            hasLineOfSight(mob)
     }
 }

@@ -17,7 +17,7 @@ Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in
 
 The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
 
-For **v0.3.0**, the release file is `AnkiCraft-0.3.0.jar`. Check `build/libs/` for local output. The filename follows the project version in `build.gradle`, so a checkout with `0.3.0-dev` produces `AnkiCraft-0.3.0-dev.jar`. The same version is expanded into [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml) during resource processing.
+For **v0.4.0**, the release file is `AnkiCraft-0.4.0.jar`. Check `build/libs/` for local output. The filename follows the project version in `build.gradle`, so a checkout with `0.4.0-dev` produces `AnkiCraft-0.4.0-dev.jar`. The same version is expanded into [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml) during resource processing.
 
 ## OpenIDEA and proxies
 

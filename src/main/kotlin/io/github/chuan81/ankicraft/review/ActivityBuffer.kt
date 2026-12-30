@@ -6,6 +6,7 @@ internal class ActivityBuffer {
     private var time = 0L
     private val last = mutableMapOf<String, Long>()
     private val pending = linkedSetOf<String>()
+    val hasPending get() = pending.isNotEmpty()
 
     fun mined() {
         if (++blocks == 16) {
@@ -21,8 +22,12 @@ internal class ActivityBuffer {
         pending.add(event)
     }
 
-    fun tick(ready: Boolean, trigger: (String) -> Unit) {
+    fun tick(ready: Boolean, quiet: Boolean = false, trigger: (String) -> Unit) {
         time++
+        if (quiet) {
+            pending.clear()
+            return
+        }
         if (pending.isEmpty()) return
         val it = pending.iterator()
         while (it.hasNext()) {

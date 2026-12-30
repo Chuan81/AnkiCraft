@@ -1,6 +1,7 @@
 package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.review.ActivityBuffer
+import io.github.chuan81.ankicraft.review.ThreatCheck
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ReceivingLevelScreen
 import net.minecraft.client.player.LocalPlayer
@@ -18,6 +19,7 @@ object ReviewEvents {
         val actions = ActionEvents()
         val encounters = EncounterEvents()
         val events = ActivityBuffer()
+        val threats = ThreatCheck()
         var previousLevel = player.experienceLevel
         var wasSleeping = player.isSleeping
         val signal: (String) -> Unit = events::signal
@@ -28,7 +30,7 @@ object ReviewEvents {
     fun signal(event: String) { tracking?.events?.signal(event) }
     fun mined() { tracking?.events?.mined() }
 
-    fun register(onTrigger: (String) -> Unit, onTick: () -> Unit, onLogout: () -> Unit) {
+    fun register(onTrigger: (String) -> Unit, onTick: () -> Boolean, onLogout: () -> Unit) {
         NeoForge.EVENT_BUS.addListener { event: ClientPlayerNetworkEvent.Clone ->
             val old = event.oldPlayer
             val next = event.newPlayer
@@ -39,6 +41,7 @@ object ReviewEvents {
 
         NeoForge.EVENT_BUS.addListener { _: ClientTickEvent.Post ->
             val client = Minecraft.getInstance()
+            val quiet = onTick()
             val player = client.player
             if (player != null && player.isAlive && client.screen !is ReceivingLevelScreen) {
                 val state = tracking?.takeIf { it.player === player }
@@ -50,9 +53,12 @@ object ReviewEvents {
                 state.travel.tick(player, state.signal)
                 state.actions.tick(player, state.signal)
                 state.encounters.tick(player, state.signal)
-                state.events.tick(ReviewClient.ready(false), onTrigger)
+                val ready = !quiet && state.events.hasPending && ReviewClient.ready(false) &&
+                    state.threats.safe(player.tickCount, ReviewConfig.alertRadius.get()) { radius ->
+                        player.hasThreat(radius)
+                    }
+                state.events.tick(ready, quiet, onTrigger)
             }
-            onTick()
         }
 
         NeoForge.EVENT_BUS.addListener { event: LivingEntityUseItemEvent.Finish ->

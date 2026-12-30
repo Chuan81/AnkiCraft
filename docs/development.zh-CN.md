@@ -17,7 +17,7 @@
 
 首次运行需要下载依赖和游戏资源，下载中断后可重跑同一任务。第一次启动服务端时，请先阅读 Minecraft EULA，再决定是否接受。
 
-**v0.3.0** 的发行文件为 `AnkiCraft-0.3.0.jar`。本地构建产物位于 `build/libs/`，文件名取决于 `build.gradle` 中的项目版本。例如版本为 `0.3.0-dev` 时，生成 `AnkiCraft-0.3.0-dev.jar`。处理资源时，同一版本号也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。
+**v0.4.0** 的发行文件为 `AnkiCraft-0.4.0.jar`。本地构建产物位于 `build/libs/`，文件名取决于 `build.gradle` 中的项目版本。例如版本为 `0.4.0-dev` 时，生成 `AnkiCraft-0.4.0-dev.jar`。处理资源时，同一版本号也会写入[模组元数据](../src/main/resources/META-INF/neoforge.mods.toml)。
 
 ## OpenIDEA 与代理
 

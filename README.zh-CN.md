@@ -4,21 +4,24 @@
 
 在 **Minecraft Java 版 1.21.1** 里复习闪卡。按 **R** 主动复习一张，也可以让睡醒等游戏事件触发复习。默认使用离线示例卡片，也可连接本机的 Anki。
 
-[下载 v0.3.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.3.0) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md) · [开发指南](docs/development.zh-CN.md)
+[下载 v0.4.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.4.0) · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
 
-## 安装 v0.3.0
+## 安装 v0.4.0
 
 1. 准备 Minecraft 1.21.1 实例，使用 Java 21 和 **NeoForge 21.1 系列的 21.1.269 或更高版本**。
-2. 将 `AnkiCraft-0.3.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
+2. 将 `AnkiCraft-0.4.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
 3. 启动 NeoForge，在「模组」列表中确认已加载 **AnkiCraft**。只需在客户端安装，服务器无需安装。
 
 ## 第一次复习
 
-进入世界，找个安全的地方站稳，按 **R**。首次离线取卡时，模组会生成三张示例卡片。可在「选项 → 控制 → 按键绑定 → AnkiCraft」修改 **R** 键。
+想减少打断？在模组配置中开启 `inviteOnly`，事件触发后只显示 6 秒提示，按 **R** 才取卡。生存模式可试试 `alertRadius = 12`，附近有可见敌人时暂缓自动提醒。两项默认关闭。
+
+进入世界，找个安全的地方站稳，按 **R**。首次离线取卡时，模组会生成三张示例卡片。可在「选项 → 控制 → 按键绑定 → AnkiCraft」修改 **R** 和 **J** 键。
 
 | 操作 | 功能 |
 | --- | --- |
 | **R** | 主动取一张卡，跳过自动触发的概率和冷却限制 |
+| **J** | 开启免打扰，按现实时间暂停自动复习（默认 10 分钟，可设置 `quietMinutes`），再按一次提前恢复。左上角显示倒计时，仍可按 **R** 手动复习。 |
 | **空格** | 在正面和背面之间切换 |
 | **滚轮**、**Page Up** 或 **Page Down** | 滚动查看长文本 |
 | **1** / **2** / **3** / **4** | 查看答案后评分，依次为**再来 / 困难 / 良好 / 简单** |
