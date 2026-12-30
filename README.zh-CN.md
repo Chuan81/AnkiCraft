@@ -4,12 +4,12 @@
 
 在 **Minecraft Java 版 1.21.1** 里复习闪卡。按 **R** 主动复习一张，也可以让睡醒等游戏事件触发复习。默认使用离线示例卡片，也可连接本机的 Anki。
 
-[下载 v0.4.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.4.0) · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
+[下载 v0.5.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.5.0) · [构建说明](docs/development.zh-CN.md) · [卡片来源](docs/cards.zh-CN.md) · [28 个事件](docs/events.zh-CN.md)
 
-## 安装 v0.4.0
+## 安装 v0.5.0
 
 1. 准备 Minecraft 1.21.1 实例，使用 Java 21 和 **NeoForge 21.1 系列的 21.1.269 或更高版本**。
-2. 将 `AnkiCraft-0.4.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
+2. 将 `AnkiCraft-0.5.0.jar` 和 [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689)（NeoForge 版，5.x 系列的 5.14.0 或更高版本）放入该实例的 `mods/` 文件夹。
 3. 启动 NeoForge，在「模组」列表中确认已加载 **AnkiCraft**。只需在客户端安装，服务器无需安装。
 
 ## 第一次复习
@@ -43,6 +43,18 @@ apple	苹果
 ```
 
 下次取卡时会重新读取文件。离线进度单独保存在 `config/ankicraft/progress.json`，与 Anki 相互独立。从 Anki 导出时请选择纯文本、Tab 分隔并关闭 HTML。模组仅显示文本，不能直接打开 `.apkg` 文件。
+
+### 离线多牌组、双向卡与填空卡（0.5.0）
+
+在[客户端配置](examples/ankicraft-client.toml)中保留 `offlineDeck = ""` 即可沿用原文件。设为 `offlineDeck = "日语-A1"` 后按 **R**，模组会创建 `config/ankicraft/decks/日语-a1/cards.tsv`，进度单独保存在同目录的 `progress.json`。牌组名支持多种语言，长度为 1–32 个字符，可用 Unicode 字母、数字、组合标记、下划线和连字符。名称按 NFC 规范化，大小写统一为小写。
+
+设置 `reverseCards = true` 可双向复习普通卡，两个方向分别安排复习，默认值为 `false`。**填空卡始终不反转。** 将下面的句子写在 TSV 第一列，第二列可选填备注。
+
+```tsv
+{{c1::巴黎::城市}}位于{{c2::法国}}。
+```
+
+这行会按编号生成两张卡。重复使用同一编号可以同时隐藏多个答案。按**空格**查看完整句子。以上两项设置仅对 `OFFLINE` 生效。
 
 ### 连接 Anki
 

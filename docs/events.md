@@ -1,7 +1,7 @@
 # Reviews and events
 [Home](../README.md) · [简体中文](events.zh-CN.md) · [Cards](cards.md) · [Development](development.md)
 
-AnkiCraft v0.4.0 (`AnkiCraft-0.4.0.jar`) watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R and J under Options → Controls → Key Binds → AnkiCraft.
+AnkiCraft v0.5.0 watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R and J under Options → Controls → Key Binds → AnkiCraft.
 
 ## Where to configure
 
@@ -11,7 +11,9 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 
 | Key | Default | Values and behavior |
 |---|---|---|
-| `mode` | `"OFFLINE"` | `"OFFLINE"` reads `config/ankicraft/cards.tsv`. `"ANKI_CONNECT"` uses desktop Anki and **writes real grades**. |
+| `mode` | `"OFFLINE"` | `"OFFLINE"` reads the selected local TSV. `"ANKI_CONNECT"` uses desktop Anki and **writes real grades**. |
+| `offlineDeck` | `""` | Offline only. Empty uses `config/ankicraft/cards.tsv` and its original progress. |
+| `reverseCards` | `false` | Offline only. Set to `true` to add reverse cards for ordinary rows with different sides. Cloze cards never reverse. |
 | `deck` | `""` | AnkiConnect deck name. Empty includes all decks. |
 | `port` | `8765` | AnkiConnect port on `127.0.0.1` only, 1–65535. |
 | `groupSize` | `3` | 1–20 distinct cards graded per group. |
@@ -24,6 +26,12 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 | `lowChance` | `30` | 0–100% for all `LOW` events. |
 | `mediumChance` | `15` | 0–100% for all `MEDIUM` events. |
 | `highChance` | `5` | 0–100% for all `HIGH` events. |
+
+### Offline settings in 0.5.0
+
+A deck name accepts 1–32 Unicode letters, digits, combining marks, underscores (`_`) or hyphens (`-`). Names are normalized to NFC and lowercase. For example, `offlineDeck = "日语-A1"` stores `cards.tsv` and `progress.json` in `config/ankicraft/decks/日语-a1/`. Paths and reserved Windows device names are invalid. An invalid name does not select the original deck.
+
+Each direction has its own schedule and counts separately toward a group. Turning off `reverseCards` retains reverse progress. For cloze, use `{{c1::answer}}` or `{{c1::answer::hint}}` in the first column. Each distinct number has its own schedule. Repeated numbers hide together. Neither offline setting affects AnkiConnect.
 
 ## All 28 events
 

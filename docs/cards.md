@@ -2,13 +2,17 @@
 
 [README](../README.md) · [简体中文](cards.zh-CN.md) · [Events](events.md) · [Development](development.md)
 
-AnkiCraft v0.4.0 (`AnkiCraft-0.4.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
+AnkiCraft v0.5.0 (`AnkiCraft-0.5.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
 
 Select the source under **Mods → AnkiCraft → Config**, or close Minecraft and edit `config/ankicraft-client.toml`. All paths below start at the Minecraft instance directory (`run/` for the development client). Worlds in the same instance share the offline files.
 
 In a world, press **R** to request one card, **Space** to reveal the answer, then **1–4** to grade. Scroll or use **Page Up / Page Down** for long text. **Esc** skips without grading, so the same card may appear again.
 
 ## Import an offline deck
+
+Leave **Offline deck ID** empty to use the original files below. To switch decks, enter an ID such as `spanish-1` in the mod settings or set `offlineDeck = "spanish-1"` at the top level of the client TOML. Press **R** to create sample cards in `config/ankicraft/decks/spanish-1/cards.tsv`. Use this directory for the steps below. Each deck saves its own `progress.json` beside the TSV, even for identical cards. Clear the ID to return to the original deck.
+
+Use 1–32 Unicode letters, decimal digits, combining marks, `_` or `-`. A combining mark cannot come first. AnkiCraft lowercases names and normalizes them to NFC, so `日语-A1` opens `日语-a1`. Windows device names (`con`, `prn`, `aux`, `nul`, `com0`–`com9` and `lpt0`–`lpt9`), paths and symbolic links are rejected. Invalid IDs do not fall back to the original deck.
 
 1. Set `mode = "OFFLINE"` and press **R** in a world. If `config/ankicraft/cards.tsv` is missing, AnkiCraft creates a small sample. An existing empty file stays empty.
 2. Close the card. Back up existing files before replacing them. Copy [cards.tsv](../examples/cards.tsv) to that path or save your own UTF-8 text there. From Anki, export plain text with Tab separators and HTML disabled. Put the front and back in the first two columns. AnkiCraft reads neither `.apkg` packages nor media.
@@ -30,9 +34,29 @@ path	"C:\new\test"
 ```
 
 - The parser accepts an initial UTF-8 BOM. It skips blank lines and lines whose first non-whitespace character is `#` outside quoted fields. Quote a front that starts with `#`. A plain header such as `Front` and `Back` becomes a card.
-- Both sides must contain non-whitespace text. Incomplete rows are skipped. Extra columns are ignored. Leading and trailing spaces in card text are preserved.
+- For ordinary cards, both sides must contain non-whitespace text. Incomplete rows are skipped. Extra columns are ignored. Leading and trailing spaces in card text are preserved.
 - **Unquoted fields** decode `\n` as a newline, `\t` as a Tab and `\\` as one backslash. Other escapes such as `\q` stay unchanged.
 - **Quoted fields** start with `"` at the very beginning of the field. Use actual Tabs and line breaks inside the quotes, and `""` for one double quote. Backslashes stay literal, which is useful for paths. An unclosed quote prevents the whole file from loading.
+
+### Fill in the blanks
+
+In offline mode, put `{{c1::answer}}` or `{{c1::answer::hint}}` in the first column. The second column is an optional note shown after the complete sentence. Save the TSV and press **R**.
+
+```tsv
+{{c1::Paris::city}} is in {{c2::France}}. Visit {{c1::Paris}}!	Europe
+```
+
+This creates two cards in order of first appearance. The first reads `[city] is in France. Visit [...]!` and the second reads `Paris is in [...]. Visit Paris!`. Press **Space** to reveal all answers. Repeated numbers hide together. Each distinct number has its own schedule. The first group keeps the original row ID. Editing the row's text or note changes all its IDs.
+
+Use positive numbers starting at 1 without leading zeros. Nested markers and braces inside answers or hints are unsupported. Invalid patterns fall back to ordinary two-column cards.
+
+## Two-way offline cards
+
+Under **Mods → AnkiCraft → Config**, enable **Two-way offline cards** or set `reverseCards = true` in the client configuration. It defaults to off and only affects **OFFLINE**. For a row with `apple` and `苹果`, you can now be asked for either the translation or the original word. Rows with identical sides appear once. Cloze cards never reverse, so the complete answer cannot become the question.
+
+The original direction keeps its progress. The optional `reviewOrder` field in `progress.json` records the order of grades for alternating directions. Older progress files work without it. The reverse card has its own ID and interval and counts separately toward a group. Turning the option off hides reverse cards and keeps their progress. Back up the same two files as usual.
+
+When both directions have cards available, each successful grade gives the other direction the next turn, even across restarts. If only one direction has cards, it continues. The selection rules below apply within each direction. For new cards, a different row takes precedence over immediately asking the same pair backwards when possible.
 
 ## Offline progress and backups
 

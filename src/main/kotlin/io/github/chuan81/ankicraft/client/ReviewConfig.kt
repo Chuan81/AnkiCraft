@@ -18,12 +18,16 @@ private enum class Risk : TranslatableEnum {
         Component.translatable("ankicraft.configuration.risk.${name.lowercase()}")
 }
 
-internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int)
+internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int, val reverseCards: Boolean, val offlineDeck: String)
 
 internal object ReviewConfig {
     private val builder = ModConfigSpec.Builder()
-    private val mode = builder.comment("OFFLINE uses config/ankicraft/cards.tsv. ANKI_CONNECT grades real Anki cards.")
+    private val mode = builder.comment("OFFLINE uses the selected local deck. ANKI_CONNECT grades real Anki cards.")
         .defineEnum("mode", Mode.OFFLINE)
+    private val reverseCards = builder.comment("Review offline cards in both directions with separate schedules.")
+        .define("reverseCards", false)
+    private val offlineDeck = builder.comment("Offline deck ID (1-32 Unicode letters, digits, _ or -). Empty uses the original files.")
+        .define("offlineDeck", "")
     private val deck = builder.comment("Anki deck name. Empty selects all decks.")
         .define("deck", "")
     private val port = builder.comment("AnkiConnect on 127.0.0.1 only.")
@@ -100,7 +104,14 @@ internal object ReviewConfig {
         .defineInRange("highChance", 5, 0, 100)
     val spec: ModConfigSpec = builder.build()
 
-    fun source() = SourceSettings(mode.get(), deck.get().trim(), port.get())
+    fun source(): SourceSettings {
+        val selected = mode.get()
+        return if (selected == Mode.OFFLINE) {
+            SourceSettings(selected, "", 0, reverseCards.get(), offlineDeck.get())
+        } else {
+            SourceSettings(selected, deck.get().trim(), port.get(), false, "")
+        }
+    }
 
     fun chanceFor(event: String): Int {
         return when (risks[event]?.get() ?: Risk.OFF) {

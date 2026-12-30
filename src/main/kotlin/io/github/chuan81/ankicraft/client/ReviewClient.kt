@@ -126,7 +126,7 @@ internal object ReviewClient {
         worker.execute {
             val result = runCatching {
                 val source: ReviewSource = when (settings.mode) {
-                    Mode.OFFLINE -> OfflineSource(directory)
+                    Mode.OFFLINE -> OfflineSource(directory, settings.offlineDeck, settings.reverseCards)
                     Mode.ANKI_CONNECT -> AnkiConnectSource(settings.deck, settings.port)
                 }
                 source to source.next()

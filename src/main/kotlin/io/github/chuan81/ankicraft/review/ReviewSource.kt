@@ -1,7 +1,7 @@
 package io.github.chuan81.ankicraft.review
 
 /** Plain text only. IDs are opaque and unique within the current source. */
-data class Card(val id: String, val front: String, val back: String)
+data class Card(val id: String, val front: String, val back: String, val isCloze: Boolean = false)
 
 enum class Rating(val ease: Int) { AGAIN(1), HARD(2), GOOD(3), EASY(4) }
 
