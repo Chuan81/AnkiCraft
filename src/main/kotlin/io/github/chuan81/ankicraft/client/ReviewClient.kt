@@ -2,12 +2,14 @@ package io.github.chuan81.ankicraft.client
 
 import io.github.chuan81.ankicraft.AnkiCraft
 import io.github.chuan81.ankicraft.review.AnkiConnectSource
+import io.github.chuan81.ankicraft.review.DailyGoal
 import io.github.chuan81.ankicraft.review.OfflineSource
 import io.github.chuan81.ankicraft.review.RetryDeck
 import io.github.chuan81.ankicraft.review.ReviewGate
 import io.github.chuan81.ankicraft.review.ReviewGroup
 import io.github.chuan81.ankicraft.review.ReviewSource
 import io.github.chuan81.ankicraft.review.SessionStats
+import net.minecraft.ChatFormatting
 import net.minecraft.Util
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
@@ -87,7 +89,10 @@ internal object ReviewClient {
                 while (key.consumeClick()) request()
                 while (retryKey.consumeClick()) practice()
                 while (reportKey.consumeClick()) {
-                    if (!saving && !gate.busy && ready(true)) client.setScreen(SessionStatsScreen(stats))
+                    if (!saving && !gate.busy && ready(true)) {
+                        val directory = FMLPaths.CONFIGDIR.get().resolve("ankicraft")
+                        client.setScreen(SessionStatsScreen(stats, DailyGoal(directory), worker))
+                    }
                 }
                 val screen = client.screen
                 if ((screen is ReviewScreen || screen is SessionStatsScreen) && (client.player?.hurtTime ?: 0) > 0) screen.onClose()
@@ -180,8 +185,13 @@ internal object ReviewClient {
                     val elapsed = Util.getMillis() - openedAt
                     // Bind the grade to the exact source used to fetch this card.
                     saving = true
+                    val target = ReviewConfig.dailyGoal.get()
                     worker.execute {
                         val saved = runCatching { source.grade(card, rating) }.isSuccess
+                        // A goal file error must never cause a grade to be submitted again.
+                        val progress = if (saved && target > 0) {
+                            runCatching { DailyGoal(directory).record(target) }.getOrNull()
+                        } else null
                         client.execute saved@{
                             saving = false
                             // Respawns can replace the player. Only logout replaces the session.
@@ -196,13 +206,25 @@ internal object ReviewClient {
                                 retrySource = settings
                                 retries.record(card, rating)
                             }
-                            if (current.record(card)) {
+                            val complete = current.record(card)
+                            val status = if (complete) {
                                 group = null
-                                message("complete", size)
-                                if (client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
+                                Component.translatable("message.ankicraft.complete", size)
                             } else {
-                                message("saved", current.completed, size)
+                                Component.translatable("message.ankicraft.saved", current.completed, size)
                             }
+                            if (target > 0) {
+                                val goal = when {
+                                    progress == null -> Component.translatable("message.ankicraft.goal_error")
+                                        .withStyle(ChatFormatting.YELLOW)
+                                    progress.reachedToday -> Component.translatable("message.ankicraft.goal_reached", progress.count)
+                                        .withStyle(ChatFormatting.GREEN)
+                                    else -> Component.translatable("message.ankicraft.goal_progress", progress.count, target)
+                                }
+                                status.append(" · ").append(goal)
+                            }
+                            client.player?.displayClientMessage(status, true)
+                            if (complete && client.isSingleplayer && ReviewConfig.rewards.get()) ReviewRewards.give()
                         }
                     }
                 })

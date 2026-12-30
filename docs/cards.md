@@ -2,7 +2,7 @@
 
 [README](../README.md) · [简体中文](cards.zh-CN.md) · [Events](events.md) · [Development](development.md)
 
-AnkiCraft v0.6.0 (`AnkiCraft-0.6.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
+AnkiCraft v0.7.0 (`AnkiCraft-0.7.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
 
 Select the source under **Mods → AnkiCraft → Config**, or close Minecraft and edit `config/ankicraft-client.toml`. All paths below start at the Minecraft instance directory (`run/` for the development client). Worlds in the same instance share the offline files.
 

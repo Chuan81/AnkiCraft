@@ -4,30 +4,40 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-[Download v0.6.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.6.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
+[Build 0.7.0 locally](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
 
-## Install v0.6.0
+## Install a local build of 0.7.0
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put `AnkiCraft-0.6.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. [Build 0.7.0 locally](docs/development.md), then put `build/libs/AnkiCraft-0.7.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card
 
 For fewer interruptions, enable `inviteOnly` in the mod settings. Events show a six-second reminder and only **R** fetches a card. In Survival, try `alertRadius = 12` to delay automatic prompts near visible enemies. Both options are off by default.
 
-Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R**, **J** and **K** under **Options → Controls → Key Binds → AnkiCraft**.
+Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R**, **J**, **K** and **U** under **Options → Controls → Key Binds → AnkiCraft**.
 
 | Control | Action |
 | --- | --- |
 | **R** | Request one card, bypassing the automatic chance and cooldown |
 | **J** | Pause automatic reviews for 10 real minutes by default (set `quietMinutes` to adjust). Press again to resume early. The countdown appears at the top left. **R** still works. |
+| **K** | Browse recent mistakes in read-only mode |
+| **U** | View session stats and today’s goal |
 | **Space** | Flip between the question and answer (use **Enter** when typing) |
 | **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
 | **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
 | **Esc** | Close the card without grading it |
 
 Each review opens one card. A group counts **3 distinct cards** by default, adjustable from 1 to 20. Both manual and automatic reviews count once the grade is saved. Leaving the world resets the group counter and keeps saved grades.
+
+## Session stats and daily goal (0.7.0)
+
+Press **U** (rebindable) to see stats for the current connection and today’s goal. The panel keeps the game running and closes if you take damage.
+
+For successfully saved grades, the panel shows counts for **Again**, **Hard**, **Good** and **Easy**, plus total and average time from opening a card to submitting its grade. Leaving the world resets these session stats.
+
+The top-level setting `dailyGoal = 10` sets a target of 10 successful grades per day. Choose 0–1000. Set it to `0` to disable the goal and stop recording daily progress. AnkiCraft uses your computer’s local date and shares `config/ankicraft/daily-goal.json` across card sources and worlds. You get one notification per day when you reach the goal. Reviewing mistakes with **K** counts toward neither session stats nor the goal.
 
 ## Study modes and recent mistakes (0.6.0)
 
@@ -79,6 +89,7 @@ This makes two cards, one per number. Reuse a number to hide several answers tog
 1. Start desktop Anki with the AnkiConnect add-on. It must accept local API v6 requests without an API key.
 2. Choose **AnkiConnect** as the review mode. The mod connects only to `127.0.0.1` on port `8765` by default. Match the port to your add-on settings.
 3. Enter a deck name or leave it blank for all decks. Keep Anki running while reviewing.
+4. Optionally set the top-level `tag` to one exact tag without whitespace. The default `tag = ""` disables tag filtering. With `deck = "Japanese"` and `tag = "N5"`, only cards in that deck tagged `N5` qualify. A child tag such as `N5::verbs` alone does not qualify.
 
 AnkiCraft searches for due cards before new ones. The order can differ from Anki’s daily queue. If a save is unconfirmed, check Anki before grading again. See [Card files and AnkiConnect](docs/cards.md) for details.
 

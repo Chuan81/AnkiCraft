@@ -2,7 +2,7 @@
 
 [中文首页](../README.zh-CN.md) · [English](cards.md) · [事件](events.zh-CN.md) · [开发](development.zh-CN.md)
 
-AnkiCraft v0.6.0（`AnkiCraft-0.6.0.jar`）默认使用 **OFFLINE** 离线模式。如果希望评分写入**真实的 Anki 收藏**，请选择 **ANKI_CONNECT**。两种模式分别保存复习进度，切换模式不会迁移进度。
+AnkiCraft v0.7.0（`AnkiCraft-0.7.0.jar`）默认使用 **OFFLINE** 离线模式。如果希望评分写入**真实的 Anki 收藏**，请选择 **ANKI_CONNECT**。两种模式分别保存复习进度，切换模式不会迁移进度。
 
 在「模组 → AnkiCraft → 配置」中选择卡源，或关闭 Minecraft 后编辑 `config/ankicraft-client.toml`。下文路径均相对于 Minecraft 实例目录，开发客户端使用 `run/`。同一实例下的各个世界共用离线文件。
 
