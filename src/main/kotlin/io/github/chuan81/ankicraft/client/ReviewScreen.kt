@@ -3,6 +3,7 @@ package io.github.chuan81.ankicraft.client
 import io.github.chuan81.ankicraft.review.Card
 import io.github.chuan81.ankicraft.review.Rating
 import io.github.chuan81.ankicraft.review.recallMatches
+import io.github.chuan81.ankicraft.review.answerHints
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
@@ -23,6 +24,11 @@ class ReviewScreen(
     private var showingBack = false
     private var attempt = ""
     private var enterDown = false
+    private val studyMode = ReviewConfig.studyMode.get()
+    private val hints = if (studyMode == StudyMode.GUIDED) answerHints(card.recallAnswer) else emptyList()
+    private var revealed = 0
+    private var hintDown = false
+    private var hintButton: Button? = null
     private var submitted = false
     private var spaceDown = false
     private var lines = emptyList<FormattedCharSequence>()
@@ -48,7 +54,7 @@ class ReviewScreen(
         val text = if (showingBack) card.back else card.front
         val content = Component.literal(text.replace("\r\n", "\n").replace('\r', '\n'))
         if (showingBack) {
-            recallMatches(attempt, card.back)?.let { matches ->
+            recallMatches(attempt, card.recallAnswer)?.let { matches ->
                 val result = if (matches) "match" else "different"
                 val color = if (matches) ChatFormatting.GREEN else ChatFormatting.GOLD
                 content.append("\n\n").append(Component.translatable("$KEY.$result", attempt).withStyle(color))
@@ -63,7 +69,7 @@ class ReviewScreen(
                 .bounds(width / 2 - 70, bottom - 66, 140, 20).build()
         )
 
-        if (!showingBack) {
+        if (!showingBack && studyMode == StudyMode.TYPING) {
             val prompt = Component.translatable("$KEY.type")
             val input = object : EditBox(font, left + 13, bottom - 41, panelWidth - 26, 18, prompt) {
                 override fun setFocused(focused: Boolean) {
@@ -76,6 +82,17 @@ class ReviewScreen(
             input.value = attempt
             input.setResponder { attempt = it }
             addRenderableWidget(input)
+            setInitialFocus(input)
+            return
+        }
+
+        hintButton = null
+        if (!showingBack && hints.isNotEmpty()) {
+            hintButton = addRenderableWidget(
+                Button.builder(hintLabel()) { revealHint() }
+                    .bounds(left + 12, bottom - 42, panelWidth - 24, 20).build()
+            )
+            hintButton?.active = revealed < hints.size
             return
         }
 
@@ -89,10 +106,27 @@ class ReviewScreen(
                 Rating.EASY -> ChatFormatting.AQUA
             }
             val label = Component.translatable("$KEY.${rating.name.lowercase()}", rating.ease)
-            label.withStyle(color)
+            if (showingBack) label.withStyle(color)
             val button = Button.builder(label) { grade(rating) }
                 .bounds(left + 12 + index * (size + gap), bottom - 42, size, 20).build()
+            button.active = showingBack
             addRenderableWidget(button)
+        }
+    }
+
+    private fun hintLabel(): Component {
+        if (revealed == 0) return Component.translatable("$KEY.reveal")
+        val clue = hints.take(revealed).joinToString(" · ")
+        val key = if (revealed < hints.size) "more" else "last"
+        return Component.translatable("$KEY.$key", clue)
+    }
+
+    private fun revealHint() {
+        if (showingBack || revealed >= hints.size) return
+        revealed++
+        hintButton?.apply {
+            message = hintLabel()
+            active = revealed < hints.size
         }
     }
 
@@ -127,6 +161,10 @@ class ReviewScreen(
             return super.keyPressed(keyCode, scanCode, modifiers)
         }
         when (keyCode) {
+            GLFW.GLFW_KEY_H -> {
+                if (!hintDown) revealHint()
+                hintDown = true
+            }
             GLFW.GLFW_KEY_SPACE -> {
                 if (!spaceDown) flip()
                 spaceDown = true
@@ -144,6 +182,10 @@ class ReviewScreen(
 
     override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) enterDown = false
+        if (keyCode == GLFW.GLFW_KEY_H) {
+            hintDown = false
+            return true
+        }
         if (keyCode != GLFW.GLFW_KEY_SPACE) return super.keyReleased(keyCode, scanCode, modifiers)
         spaceDown = false
         return true
