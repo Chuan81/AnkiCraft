@@ -17,7 +17,7 @@ Install **JDK 21**, set `JAVA_HOME` to its root directory and open a terminal in
 
 The first run downloads dependencies and game assets. If interrupted, rerun the same task. Review the Minecraft EULA before accepting it on the first server run.
 
-Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.5.0`, the output is `AnkiCraft-0.5.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
+Check `build/libs/` after building. The project version in `build.gradle` determines both the JAR name and the version in [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml). With version `0.6.0`, the output is `AnkiCraft-0.6.0.jar`. A checkout still at `0.4.0` produces `AnkiCraft-0.4.0.jar`.
 
 ## OpenIDEA and proxies
 
@@ -39,7 +39,13 @@ To run one suite, use `.\dev.cmd test --tests "*ActivityBufferTest"` or `./gradl
 
 For a client smoke test, launch `runClient`, enter a world in `OFFLINE` mode and press **R**. The first read creates `run/config/ankicraft/cards.tsv` if missing. Flip with **Space**, grade with **1–4** and check `progress.json` beside the TSV. Pressing **Esc** should skip without grading. The client config is `run/config/ankicraft-client.toml`. Use a test deck for live AnkiConnect checks because grades change real cards.
 
-### Check the 0.5.0 offline features
+### Check study modes and practice
+
+1. Use a temporary offline deck. Set `studyMode = "TYPING"`, open a card and type a digit and a space. Check that only Enter reveals the answer and that you still choose the grade. Grade it Again.
+2. Choose `GUIDED` and use **H** on a second card with a long answer. Check the three-hint limit, then flip and grade it Hard. Single-character answers should offer no hint.
+3. After saving, press **K**, browse both cards with the arrow keys, flip and try a rating key. Verify that the screen remains open, the progress file is unchanged and no reward is issued. Leave the world and verify that the list clears.
+
+### Check the offline deck features
 
 1. Start with the [example settings](../examples/ankicraft-client.toml). Confirm that `offlineDeck = ""` and `reverseCards = false` preserve the original files and forward progress.
 2. Set `offlineDeck = "法语-CAFÉ"` and press **R**. Check `run/config/ankicraft/decks/法语-café/` for `cards.tsv` and, after grading, `progress.json`. Retry with a decomposed accent (`e` + U+0301). NFC normalization and lowercase conversion should select the same deck. Test 1 and 32 characters using Unicode letters, digits, combining marks, `_` and `-`. Reject 33 characters and path separators without writing to the original deck.

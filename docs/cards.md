@@ -2,11 +2,11 @@
 
 [README](../README.md) · [简体中文](cards.zh-CN.md) · [Events](events.md) · [Development](development.md)
 
-AnkiCraft v0.5.0 (`AnkiCraft-0.5.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
+AnkiCraft v0.6.0 (`AnkiCraft-0.6.0.jar`) defaults to **OFFLINE**. Choose **ANKI_CONNECT** if you want grades to update your **real Anki collection**. The two modes keep separate schedules. Switching modes does not transfer progress.
 
 Select the source under **Mods → AnkiCraft → Config**, or close Minecraft and edit `config/ankicraft-client.toml`. All paths below start at the Minecraft instance directory (`run/` for the development client). Worlds in the same instance share the offline files.
 
-In a world, press **R** to request one card, **Space** to reveal the answer, then **1–4** to grade. Scroll or use **Page Up / Page Down** for long text. **Esc** skips without grading, so the same card may appear again.
+In a world, press **R** to request one card, **Space** (or **Enter** while typing) to reveal the answer, then **1–4** to grade. Scroll or use **Page Up / Page Down** for long text. **Esc** skips without grading, so the same card may appear again.
 
 ## Import an offline deck
 
@@ -46,7 +46,7 @@ In offline mode, put `{{c1::answer}}` or `{{c1::answer::hint}}` in the first col
 {{c1::Paris::city}} is in {{c2::France}}. Visit {{c1::Paris}}!	Europe
 ```
 
-This creates two cards in order of first appearance. The first reads `[city] is in France. Visit [...]!` and the second reads `Paris is in [...]. Visit Paris!`. Press **Space** to reveal all answers. Repeated numbers hide together. Each distinct number has its own schedule. The first group keeps the original row ID. Editing the row's text or note changes all its IDs.
+This creates two cards in order of first appearance. The first reads `[city] is in France. Visit [...]!` and the second reads `Paris is in [...]. Visit Paris!`. Press **Space** (or **Enter** while typing) to reveal all answers. Repeated numbers hide together. Each distinct number has its own schedule. The first group keeps the original row ID. Editing the row's text or note changes all its IDs.
 
 Use positive numbers starting at 1 without leading zeros. Nested markers and braces inside answers or hints are unsupported. Invalid patterns fall back to ordinary two-column cards.
 

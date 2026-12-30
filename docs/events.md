@@ -1,7 +1,7 @@
 # Reviews and events
 [Home](../README.md) · [简体中文](events.zh-CN.md) · [Cards](cards.md) · [Development](development.md)
 
-AnkiCraft v0.5.0 watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R and J under Options → Controls → Key Binds → AnkiCraft.
+AnkiCraft v0.6.0 watches the local player. **10 of 28 events are enabled by default.** Each review shows one card. Press **R** for a manual review, **Space** to reveal the answer, **1–4** to grade it or **Esc** to skip. Rebind R, J and K under Options → Controls → Key Binds → AnkiCraft.
 
 ## Where to configure
 
@@ -16,6 +16,7 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 | `reverseCards` | `false` | Offline only. Set to `true` to add reverse cards for ordinary rows with different sides. Cloze cards never reverse. |
 | `deck` | `""` | AnkiConnect deck name. Empty includes all decks. |
 | `port` | `8765` | AnkiConnect port on `127.0.0.1` only, 1–65535. |
+| `studyMode` | `"CLASSIC"` | Classic cards, typed answers (`"TYPING"`) or progressive hints (`"GUIDED"`). |
 | `groupSize` | `3` | 1–20 distinct cards graded per group. |
 | `pauseSingleplayer` | `true` | `true` or `false`. Pause a private singleplayer world while a card is open. |
 | `rewards` | `true` | `true` or `false`. Give an item for completing a group in private singleplayer. |
@@ -26,6 +27,19 @@ Open **Mods → AnkiCraft → Config → Reviews and events**, or close the game
 | `lowChance` | `30` | 0–100% for all `LOW` events. |
 | `mediumChance` | `15` | 0–100% for all `MEDIUM` events. |
 | `highChance` | `5` | 0–100% for all `HIGH` events. |
+
+### Study modes and recent mistakes in 0.6.0
+
+The top-level setting `studyMode = "CLASSIC"` is the default. Press **Space** to flip. To change how you review, set `studyMode` to one of the following values.
+
+- `"TYPING"` focuses the answer box automatically. Press **Enter** to flip. Empty or whitespace-only input skips the comparison. You choose the grade yourself.
+- `"GUIDED"` gives up to three hints with **H**. At least one character stays hidden, so single-character answers have no hints.
+
+Typed answers are compared after normalizing whitespace and applying Unicode NFC. Case is ignored. For offline cloze cards, only the currently hidden answers count. Enter distinct answers in order of first appearance, separated by spaces. For example, if the hidden answers are `red`, `blue` and `red`, type `red blue`.
+
+Press **K** to browse recent mistakes. Rebind it under Options → Controls → Key Binds → AnkiCraft. The list keeps up to 32 distinct cards most recently graded **Again** or **Hard** this session. **Good** or **Easy** removes a card. The list changes only when a grade is saved successfully and clears when you switch card sources or leave the world.
+
+Regardless of `studyMode`, this separate, read-only view uses the classic layout. Press **←** / **→** to switch cards and **Space** to flip. Grading and rewards are disabled here.
 
 ### Offline settings in 0.5.0
 

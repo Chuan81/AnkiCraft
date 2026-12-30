@@ -5,6 +5,7 @@ internal class ReviewGate {
     private var session = 0L
     private enum class Read { AUTO, MANUAL }
     private var pending: Read? = null
+    val busy get() = pending != null
     private var lastPrompt: Long? = null
     private var inviteUntil: Long? = null
     private var quietUntil: Long? = null
