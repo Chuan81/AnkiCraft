@@ -66,6 +66,39 @@ class AnkiConnectSourceTest {
     }
 
     @Test
+    fun exactTagAndDeckApplyToBothSearches() {
+        val scoped = AnkiConnectSource("My_Deck", server.address.port, " 学习::a_\"\\.*(x)|🚀 ")
+        result("[]")
+        result("[42]")
+        result("""[{"cardId":42,"question":"Q","answer":"A"}]""")
+        assertEquals(Card("42", "Q", "A"), scoped.next())
+        val scope = """"deck:My\_Deck" "tag:re:^学习::a_\x{22}\x{5c}\x{2e}\x{2a}\x{28}x\x{29}\x{7c}\x{1f680}$" """
+        for ((index, state) in listOf("due", "new").withIndex()) {
+            assertEquals(scope + "is:$state -is:suspended -is:buried",
+                params(index, "findCards")["query"].asString)
+        }
+    }
+
+    @Test
+    fun tagWithoutDeckTreatsReservedNameLiterally() {
+        result("[]")
+        result("[]")
+        assertNull(AnkiConnectSource("", server.address.port, "none").next())
+        assertEquals(""""tag:re:^none$" is:due -is:suspended -is:buried""",
+            params(0, "findCards")["query"].asString)
+    }
+
+    @Test
+    fun rejectsMultipleTagsBeforeMakingRequests() {
+        for (invalid in listOf("one two", "x\" or is:new", "a\nb", "a\u0000b")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                AnkiConnectSource("", server.address.port, invalid).next()
+            }
+        }
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test
     fun emptyDeckIncludesNewCardsAcrossAllDecks() {
         result("[]")
         result("[42]")

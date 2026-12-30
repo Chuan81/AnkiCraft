@@ -19,20 +19,33 @@ import javax.swing.text.html.HTML
 import javax.swing.text.html.HTMLEditorKit
 import javax.swing.text.html.parser.ParserDelegator
 
-class AnkiConnectSource(deck: String, port: Int = 8765) : ReviewSource {
+class AnkiConnectSource(deck: String, port: Int = 8765, tag: String = "") : ReviewSource {
     init {
         require(port in 1..65535) { "Invalid AnkiConnect port" }
     }
 
     private val endpoint = URI.create("http://127.0.0.1:$port/")
-    private val scope = if (deck.isBlank()) "" else {
-        val literal = buildString {
+    private val scope = buildString {
+        if (deck.isNotBlank()) {
+            append("\"deck:")
             for (c in deck) {
                 if (c in "\\\"*_") append('\\')
                 append(c)
             }
+            append("\" ")
         }
-        "\"deck:$literal\" "
+        val name = tag.trim()
+        if (name.isNotEmpty()) {
+            require(name.none { it.isWhitespace() || it.isISOControl() }) { "Expected one Anki tag" }
+            // Anki's plain tag search includes descendants and reserves "none".
+            // Encode punctuation as Rust regex literals, including quotes and backslashes.
+            append("\"tag:re:^")
+            name.codePoints().forEachOrdered { cp ->
+                if (Character.isLetterOrDigit(cp) || cp == '_'.code || cp == ':'.code) appendCodePoint(cp)
+                else append("\\x{").append(cp.toString(16)).append('}')
+            }
+            append("$\" ")
+        }
     }
 
     override fun next(): Card? {

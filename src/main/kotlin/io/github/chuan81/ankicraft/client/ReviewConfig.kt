@@ -25,7 +25,7 @@ private enum class Risk : TranslatableEnum {
         Component.translatable("ankicraft.configuration.risk.${name.lowercase()}")
 }
 
-internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int, val reverseCards: Boolean, val offlineDeck: String)
+internal data class SourceSettings(val mode: Mode, val deck: String, val port: Int, val reverseCards: Boolean, val offlineDeck: String, val tag: String = "")
 
 internal object ReviewConfig {
     private val builder = ModConfigSpec.Builder()
@@ -37,6 +37,8 @@ internal object ReviewConfig {
         .define("offlineDeck", "")
     private val deck = builder.comment("Anki deck name. Empty selects all decks.")
         .define("deck", "")
+    private val tag = builder.comment("One exact Anki tag without spaces. Empty disables tag filtering.")
+        .define("tag", "")
     private val port = builder.comment("AnkiConnect on 127.0.0.1 only.")
         .defineInRange("port", 8765, 1, 65535)
     val studyMode = builder.comment("Card front style: CLASSIC, TYPING or GUIDED.")
@@ -118,7 +120,7 @@ internal object ReviewConfig {
         return if (selected == Mode.OFFLINE) {
             SourceSettings(selected, "", 0, reverseCards.get(), offlineDeck.get())
         } else {
-            SourceSettings(selected, deck.get().trim(), port.get(), false, "")
+            SourceSettings(selected, deck.get().trim(), port.get(), false, "", tag.get().trim())
         }
     }
 
