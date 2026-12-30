@@ -4,30 +4,46 @@ English · [简体中文](README.zh-CN.md)
 
 Review flashcards while playing **Minecraft Java Edition 1.21.1**. Press **R** for one card or let activities like waking up trigger a review. Start with the included offline cards or connect to Anki on your computer.
 
-[Download v0.5.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.5.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
+[Download v0.6.0](https://github.com/Chuan81/AnkiCraft/releases/tag/v0.6.0) · [Build instructions](docs/development.md) · [Card sources](docs/cards.md) · [28 events](docs/events.md)
 
-## Install v0.5.0
+## Install v0.6.0
 
 1. Set up a Minecraft 1.21.1 instance with Java 21 and **NeoForge 21.1.269 or later in the 21.1 series**.
-2. Put `AnkiCraft-0.5.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
+2. Put `AnkiCraft-0.6.0.jar` and [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge/files/10656689) (NeoForge build, version 5.14.0 or later in the 5.x series) in that instance’s `mods/` folder.
 3. Launch the NeoForge profile and check that **AnkiCraft** appears under **Mods**. Only the client needs the mod.
 
 ## Review your first card
 
 For fewer interruptions, enable `inviteOnly` in the mod settings. Events show a six-second reminder and only **R** fetches a card. In Survival, try `alertRadius = 12` to delay automatic prompts near visible enemies. Both options are off by default.
 
-Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R** and **J** under **Options → Controls → Key Binds → AnkiCraft**.
+Join a world, stand somewhere safe and press **R**. The first offline review creates three sample cards. You can rebind **R**, **J** and **K** under **Options → Controls → Key Binds → AnkiCraft**.
 
 | Control | Action |
 | --- | --- |
 | **R** | Request one card, bypassing the automatic chance and cooldown |
 | **J** | Pause automatic reviews for 10 real minutes by default (set `quietMinutes` to adjust). Press again to resume early. The countdown appears at the top left. **R** still works. |
-| **Space** | Flip between the question and answer |
+| **Space** | Flip between the question and answer (use **Enter** when typing) |
 | **Mouse wheel**, **Page Up** or **Page Down** | Scroll long cards |
 | **1** / **2** / **3** / **4** | Grade the answer **Again** / **Hard** / **Good** / **Easy** |
 | **Esc** | Close the card without grading it |
 
 Each review opens one card. A group counts **3 distinct cards** by default, adjustable from 1 to 20. Both manual and automatic reviews count once the grade is saved. Leaving the world resets the group counter and keeps saved grades.
+
+## Study modes and recent mistakes (0.6.0)
+
+Set `studyMode` in `config/ankicraft-client.toml`.
+
+| Setting | How to review |
+| --- | --- |
+| `studyMode = "CLASSIC"` (default) | Press **Space** to flip the card. |
+| `studyMode = "TYPING"` | The answer box gets focus automatically. Type your answer and press **Enter** to flip. Leave it blank to skip the comparison. You still grade yourself. |
+| `studyMode = "GUIDED"` | Press **H** for up to three hints. At least one character stays hidden. Single-character answers have no hints. |
+
+Typing ignores case, normalizes whitespace and uses Unicode NFC. For offline cloze cards, type only the answers hidden on this card. Enter each distinct answer once, in order of appearance, separated by spaces.
+
+Press **K** (rebindable) to browse up to 32 distinct cards most recently graded **Again** or **Hard** this session. Only saved grades count. **Good** or **Easy** removes a card. Switching card sources or leaving the world clears the list.
+
+This separate, read-only view always uses the classic layout. Press **←** / **→** to switch cards and **Space** to flip. You cannot grade cards or earn rewards here.
 
 ## Choose a card source
 
@@ -54,7 +70,7 @@ Set `reverseCards = true` to practice ordinary cards in both directions with sep
 {{c1::Paris::city}} is in {{c2::France}}.
 ```
 
-This makes two cards, one per number. Reuse a number to hide several answers together. Press **Space** to reveal the full sentence. Both settings apply only to `OFFLINE`.
+This makes two cards, one per number. Reuse a number to hide several answers together. Reveal the sentence with **Space** or **Enter** while typing. Both settings apply only to `OFFLINE`.
 
 ### AnkiConnect
 

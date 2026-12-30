@@ -245,6 +245,18 @@ class OfflineSourceTest {
     }
 
     @Test
+    fun recallTargetsOnlyDistinctHiddenAnswersInOrder() {
+        Files.writeString(deck, "{{c1::Red::color}} {{c2::水}} {{c1::blue}} {{c1::Red}}\tnote\n")
+        val (colors, water) = readOfflineCards(deck)
+        assertEquals("Red blue", colors.recallAnswer)
+        assertEquals(true, recallMatches(" red   BLUE ", colors.recallAnswer))
+        assertEquals("水", water.recallAnswer)
+        assertEquals(emptyList<String>(), answerHints(water.recallAnswer))
+        assertEquals("Red 水 blue Red\n\nnote", water.back)
+        assertEquals("answer", Card("id", "front", "answer").recallAnswer)
+    }
+
+    @Test
     fun clozeGroupsShareAnAnswerButKeepIndependentSchedules() {
         val row = "{{c2::Paris::city}} is in {{c1::France}}. Visit {{c2::Paris}}!\tEurope\n"
         Files.writeString(deck, row)

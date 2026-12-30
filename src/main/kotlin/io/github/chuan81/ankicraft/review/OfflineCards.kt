@@ -95,7 +95,11 @@ internal fun readOfflineCards(path: Path): List<Card> = buildList {
                 for (group in groups) {
                     // Keep the prior row's progress on its first deletion.
                     val cardId = if (group == groups.first()) id else "$id-c$group"
-                    add(Card(cardId, renderCloze(front, group), answer, isCloze = true))
+                    val target = cloze.findAll(front)
+                        .filter { it.groupValues[1] == group }
+                        .map { it.groupValues[2].substringBefore("::").trim() }
+                        .distinct().joinToString(" ")
+                    add(Card(cardId, renderCloze(front, group), answer, isCloze = true, recallAnswer = target))
                 }
             }
         }

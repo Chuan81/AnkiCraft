@@ -11,6 +11,13 @@ internal enum class Mode : TranslatableEnum {
         Component.translatable("ankicraft.configuration.mode.${name.lowercase()}")
 }
 
+internal enum class StudyMode : TranslatableEnum {
+    CLASSIC, TYPING, GUIDED;
+
+    override fun getTranslatedName(): Component =
+        Component.translatable("ankicraft.configuration.studyMode.${name.lowercase()}")
+}
+
 private enum class Risk : TranslatableEnum {
     OFF, LOW, MEDIUM, HIGH;
 
@@ -32,6 +39,8 @@ internal object ReviewConfig {
         .define("deck", "")
     private val port = builder.comment("AnkiConnect on 127.0.0.1 only.")
         .defineInRange("port", 8765, 1, 65535)
+    val studyMode = builder.comment("Card front style: CLASSIC, TYPING or GUIDED.")
+        .defineEnum("studyMode", StudyMode.CLASSIC)
     val groupSize = builder.comment("Cards per review group.")
         .defineInRange("groupSize", 3, 1, 20)
     val pauseSingleplayer = builder.comment("Pause while reviewing in singleplayer.")

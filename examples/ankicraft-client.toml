@@ -1,7 +1,9 @@
-# AnkiCraft 0.5.0
+# AnkiCraft 0.6.0
 # Copy to config/ankicraft-client.toml with the game closed.
 # Use ANKI_CONNECT only if you want to submit grades to desktop Anki.
 mode = "OFFLINE"
+# CLASSIC / TYPING (Enter) / GUIDED (H)
+studyMode = "CLASSIC"
 # OFFLINE only / 仅离线模式。Empty keeps the original files / 留空沿用原文件。
 # 1–32 Unicode letters, digits, combining marks, _ or - (NFC, lowercase).
 # 1–32 个 Unicode 字母、数字、组合标记、下划线或连字符，NFC 规范化并统一为小写。
